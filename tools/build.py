@@ -5,10 +5,10 @@ from common import *
 from check import check
 lid=sys.argv[1];pg=ROOT/'lessons'/lid/'index.html'
 if pg.exists(): # 講義式頁面：引擎只提供版面與 KaTeX
-    out=ROOT/'site'/lid;shutil.copytree(pg.parent,out,dirs_exist_ok=True);[shutil.copy2(ROOT/'engine/page'/f,out) for f in('page.css','lib.js')];shutil.copytree(ROOT/'engine/katex',out/'katex',dirs_exist_ok=True);print(f'完成 site/{lid}/');sys.exit()
+    out=ROOT/'site'/lid;shutil.copytree(pg.parent,out,dirs_exist_ok=True);kind='film' if (pg.parent/'script.js').exists() else 'page';[shutil.copy2(f,out) for f in (ROOT/'engine'/kind).iterdir()];kind=='page' and shutil.copytree(ROOT/'engine/katex',out/'katex',dirs_exist_ok=True);print(f'完成 site/{lid}/');sys.exit()
 d,lines=load(lid);E,_,_=check(d)
 if E and '--draft' not in sys.argv: raise SystemExit('結構檢查沒過，先跑 tools/check.py。要看草稿請加 --draft')
-src=ROOT/'lessons'/lid;out=ROOT/'site'/lid;shutil.copytree(ROOT/'engine',out,dirs_exist_ok=True,ignore=shutil.ignore_patterns('page'));(out/'audio').mkdir(exist_ok=True)
+src=ROOT/'lessons'/lid;out=ROOT/'site'/lid;shutil.copytree(ROOT/'engine',out,dirs_exist_ok=True,ignore=shutil.ignore_patterns('page','film'));(out/'audio').mkdir(exist_ok=True)
 have={f.stem for f in (src/'audio').glob('*.mp3')};want={l['a'] for l in lines}
 for f in (out/'audio').glob('*.mp3'):
     if f.stem not in want: f.unlink()
