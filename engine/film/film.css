@@ -19,3 +19,8 @@ time{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
 .y h1{font-weight:900;font-size:clamp(44px,9vw,112px);line-height:1.12;margin:0}.y h1 sub{font-size:.55em;line-height:0}.y p{margin:0;font-size:19px;line-height:1.6;max-width:30em}
 .y ol{margin:0;padding:0;list-style:none;font:400 clamp(23px,3.3vw,36px)/1.6 "Iansui",cursive}.y button{font-size:19px;min-height:56px;border-radius:28px;padding:0 34px}.y div{display:flex;gap:12px;flex-wrap:wrap}.y button.g{background:none;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
 #o{flex-wrap:wrap}.y ol.n{counter-reset:n}.y ol.n li::before{counter-increment:n;content:counter(n)'　';color:var(--red)}
+#o button.g{background:none;box-shadow:inset 0 0 0 2.5px var(--ink)}#o button.g:hover{background:#f4f4f4}
+#rep{font-size:clamp(20px,2.4vw,27px);display:grid;gap:4px}#rep li{display:flex;gap:16px;align-items:center;flex-wrap:wrap;min-height:44px}#rep li::before{display:none}#rep span{min-width:9.5em}#rep b{font:700 16px "Chiron GoRound TC",sans-serif;color:var(--red)}#rep b.ok{color:var(--ink)}#rep button{font-size:15px;min-height:40px;padding:0 18px}
+.y h2{font-weight:900;font-size:clamp(28px,4vw,46px);line-height:1.25;margin:0}
+.y{overflow-y:auto;align-items:safe center;align-content:safe center;justify-content:safe center}
+@media(max-width:600px){#rep li{gap:8px;flex-wrap:nowrap}#rep span{min-width:7.2em;font-size:18px}#rep b{font-size:14px;white-space:nowrap}#rep button{padding:0 12px;white-space:nowrap}}
