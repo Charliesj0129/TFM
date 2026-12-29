@@ -1,0 +1,27 @@
+id: _template
+title: 用一句矛盾當標題
+promise: 學完能做到的一件事。
+about: 這頁是什麼、學生做什麼、長什麼樣子。
+minutes: 12
+source_note: 教材名稱與頁碼
+mates: [{name: 阿哲, seat: 3, voice: 90}]
+senses: [{channel: 聽, means: 聲音越密代表什麼越多, checked_by: 動手}]
+beats:
+- id: hook
+  title: 謎題
+  color: '#ff7a45'
+  scene: demo
+  set: {x: 0}
+  src: 第幾頁
+  steps:
+  - {say: 先講一件大家都看過的事。}
+  - {predict: 那為什麼會這樣？, key: why, opts: [想法一, 想法二, 想法三], after: 先不說答案，我們自己試。}
+- id: play
+  title: 動手
+  color: '#ffd02e'
+  scene: demo
+  set: {x: 0}
+  src: 第幾頁
+  steps:
+  - {do: 把它拉到剛好八。, goal: {key: x, min: 7.5, max: 8.5}, done: 停。你剛剛看到了什麼？}
+  - {call: 針對最常見誤解的問題？, opts: [{t: 正確想法, ok: 1, re: 對，再補一句為什麼。}, {t: 常見誤解, re: 指出這個想法在哪一步出錯，再給一個方向。}]}

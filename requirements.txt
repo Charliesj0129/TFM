@@ -1,0 +1,8 @@
+pyyaml
+numpy
+sherpa-onnx
+opencc-python-reimplemented
+pypinyin
+pymupdf
+python-pptx
+python-docx

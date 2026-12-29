@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>一個沒有零件會動的開關</title>
+<meta name="claude:search" content="一堂中文互動課，用聲音、雙手和抽籤點名教 MOS 電晶體的起始電壓。學生拉動閘極電壓，聽見電洞離開、電子出現，再推出公式。畫面是大色塊與籤筒插畫。也可稱為半導體物理互動教材。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header hidden><button id="quit" aria-label="回到開頭">✕</button><nav id="dots" aria-label="課堂進度"></nav><button id="speed">1×</button><button id="mute" aria-pressed="false">聲音開</button></header>
+<main><section id="stage" aria-label="示範畫面"></section><section id="desk"><div id="board"></div><div id="cap" aria-live="polite"></div><div id="act"></div></section></main>
+<div id="draw" hidden></div>
+<script src="katex/katex.min.js"></script><script src="lesson.js"></script><script src="sound.js"></script><script src="scene.js"></script><script src="engine.js"></script>
+</body></html>
