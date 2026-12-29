@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>路斷了，電流卻沒斷</title>
+<meta name="claude:search" content="一堂中文互動課，用聲音、雙手和抽籤點名教 MOSFET 的通道夾止與電流飽和。學生拉動汲極電壓，聽見電流變密後不再變密、音高卻繼續升高，再推出飽和電壓與飽和電流。畫面是大色塊的電晶體剖面與瀑布。也可稱為半導體物理互動教材。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header hidden><button id="quit" aria-label="回到開頭">✕</button><nav id="dots" aria-label="課堂進度"></nav><button id="speed">1×</button><button id="mute" aria-pressed="false">聲音開</button></header>
+<main><section id="stage" aria-label="示範畫面"></section><section id="desk"><div id="board"></div><div id="cap" aria-live="polite"></div><div id="act"></div></section></main>
+<div id="draw" hidden></div>
+<script src="katex/katex.min.js"></script><script src="lesson.js"></script><script src="sound.js"></script><script src="scene.js"></script><script src="engine.js"></script>
+</body></html>
