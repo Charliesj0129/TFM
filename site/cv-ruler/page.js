@@ -19,7 +19,7 @@ const d=fig('f0',470,w=>{const l=54,r=w-14,px=(r-l-10)/(E0+190),S=l+10+E0*px,X=x
  +(inversion?`<rect x="${S}" y="${t}" width="${3+3*Math.min(inversion,2)}" height="${b-t}" fill="var(--q)"/>`:'')
  +P([[G,t-4],[G,b+4]],'e',4)+P([[x,t-4],[x,b+4]],'e',4)+P([[G,b+16],[x,b+16]],'e',1.6)+P([[G,b+11],[G,b+21]],'e',1.6)+P([[x,b+11],[x,b+21]],'e',1.6)
  +T(G,b+40,`距離 ${E0.toFixed(0)} + ${a.x<1?'<1':a.x.toFixed(0)} = ${(E0+a.x).toFixed(0)} nm`,'start','e')
- +T(l-6,t-14,'閘極')+T((G+S)/2+14,t-14,'氧化層','middle')+T(r,t-14,'p 型矽','end')
+ +T(l-6,t-14,'閘極')+T(Math.max(l+32,(G+S)/2-14),t-14,'氧化層')+T(r,t-14,'p 型矽','end')
  +(a.w*px>74?T(X(a.w/2)+(inversion?6:0),t+24,'空乏區','middle'):'')+(inversion?T(X(0)+16,b-12,'反轉層','start','q'):'')
  +axis(l,t2,r,b2)+[0,1,2].filter(m=>m!==s.m).map(m=>P(CV[m].map(p=>[Xv(p[0]),Y(p[1])]),'dim',1.3)).join('')+P(CV[s.m].map(p=>[Xv(p[0]),Y(p[1])]),'ink',3)
  +P([[Xv(Vth),t2+4],[Xv(Vth),b2]],'dim',1.2,'stroke-dasharray="2 4"')+T(Xv(Vth),b2+19,sub('V','th'),'middle')+T(Xv(0),b2+19,'0','middle')

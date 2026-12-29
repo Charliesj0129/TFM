@@ -14,7 +14,8 @@
 
 <section data-src="127–128, 131–135" id="s1"><h2>六種狀態，只是六個距離</h2>
 <p>$V_G$ 增加一點，閘極多了 $dQ_m$，半導體就多了等量相反的 $dQ_s$。這兩片電荷之間的電場增加，電壓也跟著增加。距離越遠，同樣的電荷要付越多電壓，所以電容越小：</p>
-<div class="eq" data-from="poisson">$$\frac1C=\frac{dV_G}{dQ_m}=\frac{dV_{ox}}{dQ_m}+\frac{dV_s}{dQ_m}=\frac{1}{C_{ox}}+\frac{1}{C_s},\qquad C_s=\frac{\varepsilon_s}{\bar x}$$</div>
+<div class="eq" data-from="poisson">$$\frac1C=\frac{dV_{ox}}{dQ_m}+\frac{dV_s}{dQ_m}=\frac{1}{C_{ox}}+\frac{1}{C_s}$$</div>
+<div class="eq" data-from="poisson">$$C_s=\frac{\varepsilon_s}{\bar x}$$</div>
 <p>$\bar x$ 是<b>電荷增量</b> $dQ_s$ 的平均深度。不是全部電荷的位置，是「多出來的那一點」的位置。講義的串接公式不必分狀態背，每次只要問 $\bar x$ 在哪裡：</p>
 <div class="scroll"><table><thead><tr><th>狀態</th><th>誰來回應</th><th>在多遠的地方</th><th>結果</th></tr></thead><tbody>
 <tr data-from="ruler"><td>堆積</td><td>電洞（多數載子）</td><td>表面，$\bar x\approx0$</td><td>$C\approx C_{ox}$</td></tr>
@@ -43,7 +44,8 @@
 
 <section data-src="109–110, 131, 135" id="s3"><h2>再生時間是微秒，為什麼低頻要低到 10 Hz？</h2>
 <p>講義說再生時間約 µs，照理 100 kHz 也該跟得上。這裡少想了一步：µs 是<b>一個</b>再生中心的步調，但反轉層要的是<b>一大群</b>電子，而空乏區每秒只生得出這麼多：</p>
-<div class="eq" data-from="srh">$$J_{gen}=qUW_D\approx\frac{q\,n_i}{\tau_n+\tau_p}W_{D(max)}\approx 8\ \text{nA/cm}^2$$</div>
+<div class="eq" data-from="srh">$$J_{gen}=qUW_D\approx\frac{q\,n_iW_{D(max)}}{\tau_n+\tau_p}$$</div>
+<p>代入數字約 8 nA/cm²，非常小。</p>
 <p>要讓反轉層跟上，每秒需要 $C_{ox}\,dV_G/dt$ 的電荷。兩者相等，就得到一個速度上限：</p>
 <div class="eq" data-from="srh">$$\left.\frac{dV_G}{dt}\right|_{max}=\frac{J_{gen}}{C_{ox}}\approx0.02\ \text{V/s}$$</div>
 <p>一個數字，同時解釋講義第 131 頁的兩個量測參數：</p>
@@ -70,7 +72,7 @@
 <section data-src="79, 117" id="s5"><h2>這把尺的誤差</h2>
 <p><b>$V_s$ 沒有真的停住。</b>強反轉後取 $V_s=2V_p$ 是近似。精確解在 $V_G=V_{th}+1$ V 時，$V_s$ 又多了 0.14 V。剛好在 $V_{th}$ 時，屏蔽也只完成 37%；要再過 0.5 V 才到 92%。</p>
 <p><b>電子不會貼在表面上。</b>量子侷限讓電子平均離表面約 1 nm，尺就多量了 1 nm 的矽，相當於 0.3 nm 的氧化層：</p>
-<div class="eq" data-from="ruler">$$d_{oxe}\approx d_{ox}+\frac{\varepsilon_{ox}}{\varepsilon_s}\times1\ \text{nm}\approx d_{ox}+0.3\ \text{nm}$$</div>
+<div class="eq" data-from="ruler">$$d_{oxe}\approx d_{ox}+\frac{\varepsilon_{ox}}{\varepsilon_s}(1\ \text{nm})$$</div>
 <p>10 nm 的氧化層，誤差 3%，沒人在意。1.5 nm 的氧化層，誤差 20%：你花大錢把氧化層做薄，有一部分被電子自己站的位置抵銷了。</p>
 <p>考試問的是長通道、厚氧化層的理想 MOS，照講義寫 $V_s\approx2V_p$、$C\approx C_{ox}$。</p>
 <p class="src">講義第 7 章第 79、117 頁。百分比是補充的計算。</p></section>
