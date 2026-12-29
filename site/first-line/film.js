@@ -15,10 +15,12 @@ const during=(f,g)=>{const t=T;f();const e=T;T=t;g();T=Math.max(T,e)};
 const erase=(...e)=>e.forEach(x=>x.out=T);
 const ask=(s,o)=>{CAP.push({a:T,s});T+=s.length/17+.4;ASK.push({t:T-.1,o})};
 
+// 一段結束：休息，可以重看這一段
+const rest=(s,back)=>ask(s,[['跟得上，繼續',''],['這段再看一次',back]]);
 // 停下來等學生先寫下一行：不限時、逐級提示，並記錄有沒有卡住
 const yours=(name,prompt,hints,o={})=>{CAP.push({a:T,s:prompt});T+=prompt.length/17+.4;ASK.push({t:T-.1,w:{name,hints,...o}})};
 const show=(f,d=.8)=>{const e=add({f},d);T+=d;return e},gap=d=>{T+=d};
-script({val,line,box,draw,write,say,aha,move,during,erase,ask,show,wait:gap,add,yours,now:()=>T});const END=T;
+script({val,line,box,draw,write,say,aha,move,during,erase,ask,show,wait:gap,add,yours,rest,now:()=>T});const END=T;
 // ── 畫出來
 const C={ink:'#17181c',red:'#e5352b',blue:'#1f5fe0',green:'#078a55',dim:'#6b6f78',orange:'#d97700'};
 const toks=s=>{const o=[];let m='';if(/\^\{/.test(s)){const[a,b]=s.split('^{');return[...toks(a),...toks(b.slice(0,-1)).map(([c,k])=>[c,'^'+k])]}for(let i=0;i<s.length;i++){const ch=s[i];if((ch==='_'||ch==='^')){m=ch;if(s[i+1]==='{')i++;else{o.push([s[++i],m]);m=''}}else if(ch==='}')m='';else o.push([ch,m])}return o};
@@ -48,13 +50,13 @@ function loop(n){const d=Math.min(.1,(n-last)/1000);last=n;if(over){caption(t);i
  else if(on){const o=t;t=Math.min(END,t+d*rate);const q=ASK.find(q=>!q.done&&o<q.t&&t>=q.t);if(q){t=q.t;q.done=1;stop();wait=q;options(q)}paint();if(t>=END){stop();report();$('e').hidden=false;$('e').querySelector('button').focus()}}requestAnimationFrame(loop)}
 const LOG={};
 function yourTurn(q){const o=$('o'),w=q.w;let k=0;const go=r=>{LOG[w.name+(w.test?'':'｜途中')]={r,back:w.back,test:w.test};o.hidden=true;wait=over=null;play()},btn=(s,f,c)=>{const b=document.createElement('button');b.textContent=s;b.className=c||'';b.onclick=f;o.append(b);return b};o.innerHTML='';o.hidden=false;btn('寫好了，對答案',()=>go(k?'用了提示':'自己寫出來'));const h=btn(`提示（${w.hints.length}）`,()=>{if(k<w.hints.length){over={s:w.hints[k++],now:performance.now(),ms:1/0};h.textContent=k<w.hints.length?`再一個提示（${w.hints.length-k}）`:'寫不出來，看答案'}else go('卡住')},'g')}
-function options(q){if(q.w)return yourTurn(q);const o=$('o');o.innerHTML='';o.hidden=false;q.o.forEach(([s,re])=>{const b=document.createElement('button');b.innerHTML=htm(s).replace(/<\/?i>/g,'');b.onclick=()=>{o.hidden=true;wait=null;over={s:re,now:performance.now(),ms:(1800+re.length*210)/rate};b.blur()};o.append(b)})}
+function options(q){if(q.w)return yourTurn(q);const o=$('o');o.innerHTML='';o.hidden=false;q.o.forEach(([s,re])=>{const b=document.createElement('button');b.innerHTML=htm(s).replace(/<\/?i>/g,'');b.onclick=()=>{b.blur();if(typeof re==='number'){seek(re);play();return}o.hidden=true;wait=null;if(!re){play();return}over={s:re,now:performance.now(),ms:(1800+re.length*210)/rate};b.blur()};o.append(b)})}
 function report(){const r=$('rep');if(!r)return;const L=Object.entries(LOG).filter(([,v])=>v.test);r.innerHTML='';L.forEach(([n,v])=>{const d=document.createElement('li');d.innerHTML=`<span>${htm(n).replace(/<\/?i>/g,'')}</span><b class="${v.r==='自己寫出來'?'ok':''}">${v.r}</b>`;if(v.r!=='自己寫出來'&&v.back!==undefined){const b=document.createElement('button');b.textContent='回去看這步';b.onclick=()=>{$('e').hidden=true;seek(v.back);play()};d.append(b)}r.append(d)});r.previousElementSibling.textContent=!L.length?'這次沒有默寫。':L.every(([,v])=>v.r==='自己寫出來')?'每一行都是你自己寫出來的。':'沒寫出來的那幾行，就是要再想的地方。'}
 const play=()=>{if(wait||over)return;if(t>=END){seek(0)}on=true;icon()},stop=()=>{on=false;icon()};
 const seek=x=>{t=Math.max(0,Math.min(END,x));wait=over=null;$('o').hidden=true;ASK.forEach(q=>q.done=q.t<=t);paint()};
 const toggle=()=>{if(!wait&&!over)on?stop():play()};
 $('p').onclick=toggle;$('b').onclick=toggle;inp.oninput=()=>seek(+inp.value);$('r').onclick=()=>{rate={1:1.5,1.5:.75,.75:1}[rate];$('r').textContent=rate+'×'};
 addEventListener('keydown',e=>{if(!$('i').hidden||!$('e').hidden||e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.target!==inp&&/Arrow(Left|Right)/.test(e.code))seek(t+(e.code==='ArrowLeft'?-5:5))});
-const[ia,ib]=$('i').querySelectorAll('button');ia.onclick=()=>{$('i').hidden=true;play()};if(ib)ib.onclick=()=>{$('i').hidden=true;seek(P.jump);play()};const[eb,ec]=$('e').querySelectorAll('button');eb.onclick=()=>{$('e').hidden=true;seek(0);play()};ec.onclick=()=>{$('e').hidden=true};
+const[ia,ib]=$('i').querySelectorAll('button');ia.onclick=()=>{$('i').hidden=true;play()};if(ib)ib.onclick=()=>{$('i').hidden=true;seek(P.jump);play()};$('i').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{$('i').hidden=true;seek(P[b.dataset.at]);play()});const[eb,ec]=$('e').querySelectorAll('button');eb.onclick=()=>{$('e').hidden=true;seek(0);play()};ec.onclick=()=>{$('e').hidden=true};
 icon();paint();requestAnimationFrame(loop);window.FILM={END,CAP,ASK,AHA,seek,val,EL};
 }
