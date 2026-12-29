@@ -1,0 +1,15 @@
+// node tools/test_page.js <課程> [截圖資料夾]：檢查講義式頁面的數字、版面與練習
+const {chromium}=require('playwright'),path=require('path');const f='file://'+path.resolve(__dirname,'../site',process.argv[2],'index.html'),out=process.argv[3];let bad=0;const fail=m=>{bad++;console.log('要修  ',m)};
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});await Promise.all([[1280,'light'],[1280,'dark'],[720,'light'],[375,'light'],[375,'dark']].map(async([w,c])=>{const n=w+c,p=await b.newPage({viewport:{width:w,height:850},colorScheme:c});p.on('pageerror',e=>fail(n+' '+e.message));if(process.env.SF_FONTS)await require(process.env.SF_FONTS)(p);await p.goto(f);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);
+ for(let i=0;i<4;i++)await p.click('#b'+i);
+ const r=await p.evaluate(()=>{const o=[...document.querySelectorAll('body *')].filter(e=>!e.closest('.eq,.scroll,.katex-mathml')&&e.getBoundingClientRect().right>innerWidth+1).slice(0,3).map(e=>e.tagName+'.'+e.className+' '+e.textContent.slice(0,20));return{o,sw:document.documentElement.scrollWidth-innerWidth,ke:document.querySelectorAll('.katex-error').length,leak:/\$|undefined|NaN/.test(document.body.innerText),small:[...document.querySelectorAll('figure text')].filter(t=>{const a=t.getBoundingClientRect(),s=t.closest('svg').getBoundingClientRect();return a.left<s.left-20||a.right>s.right+14}).map(t=>t.textContent)}});
+ if(r.sw>0||r.o.length)fail(n+' 溢出 '+r.o);if(r.ke)fail(n+' 公式錯誤');if(r.leak)fail(n+' 有未處理文字');if(r.small.length)fail(n+' 圖上文字出界 '+r.small);
+ if(out)await p.screenshot({path:`${out}/${n}.png`,fullPage:true});
+ if(n==='1280light'){// 與獨立數值積分比較
+  const e=await p.evaluate(()=>{let m=0;const set=(i,v)=>{const k=document.getElementById(i);k.value=v;k.dispatchEvent(new Event('input',{bubbles:true}))};for(const o of[.5,1,2])for(const mm of[1,1.25,1.6])for(const v of[.05,.4,.8,1.5,2.4]){set('o2',o);set('m2',mm);set('v2',v);let s=0;const N=20000;for(let i=0;i<N;i++)s+=Math.max(0,o-mm*(i+.5)*v/N)*v/N;m=Math.max(m,Math.abs(+document.getElementById('f2').dataset.a-s)/s)}
+   // 斜率等於汲極端電荷
+   let g=0;for(const v of[.1,.4,.7]){const h=1e-4,d=(PHYS.area(v+h,1,1.25)-PHYS.area(v-h,1,1.25))/2/h;g=Math.max(g,Math.abs(d-(1-1.25*v))/(1-1.25*v))}
+   let c=0;for(const x of[0,.3,.6,.9]){let s=0;const N=4000,V=t=>.8*(1-PHYS.q(t));const E=(V(x+1e-5)-V(Math.max(0,x-1e-5)))/(x?2e-5:1e-5);c=Math.max(c,Math.abs(PHYS.q(x)*E/.4-1))}
+   return{m,g,c,G:document.getElementById('f5').dataset.g,dl:PHYS.dL(1,1e17)}});for(const k of'mgc')if(e[k]>.01)fail('數值誤差 '+k+' '+e[k]);console.log(`面積誤差 ${(e.m*100).toFixed(3)}%，斜率＝汲極端電荷 誤差 ${(e.g*100).toFixed(4)}%，電流連續 誤差 ${(e.c*100).toFixed(3)}%，增益 ${e.G}，ΔL(1 V,1e17) ${e.dl.toFixed(3)} µm`);
+  await p.fill('#w0','測試');await p.check('#c0-0');await p.reload();await p.waitForTimeout(200);if(await p.inputValue('#w0')!=='測試'||!await p.isChecked('#c0-0'))fail('重新整理後作答不見了')}
+ await p.close()}));await b.close();console.log(bad?bad+' 項要修':'全部通過');process.exit(bad?1:0)})();

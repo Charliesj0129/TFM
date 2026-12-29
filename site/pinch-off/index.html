@@ -1,12 +1,84 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>路斷了，電流卻沒斷</title>
-<meta name="claude:search" content="一堂中文互動課，用聲音、雙手和抽籤點名教 MOSFET 的通道夾止與電流飽和。學生拉動汲極電壓，聽見電流變密後不再變密、音高卻繼續升高，再推出飽和電壓與飽和電流。畫面是大色塊的電晶體剖面與瀑布。也可稱為半導體物理互動教材。">
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>飽和是三角形用完了</title>
+<meta name="claude:search" content="一頁中文的 MOSFET 飽和區講解，用反轉層電荷對通道電位圖下的面積，推出線性區、飽和電壓、平方律與基體效應係數的影響，再談夾止區、放大與模型失效處，最後有四題手寫練習。白底、襯線標題、藍色電荷與紅色電場的線圖。也可稱為夾止與飽和的互動講義。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="style.css"></head>
-<body>
-<header hidden><button id="quit" aria-label="回到開頭">✕</button><nav id="dots" aria-label="課堂進度"></nav><button id="speed">1×</button><button id="mute" aria-pressed="false">聲音開</button></header>
-<main><section id="stage" aria-label="示範畫面"></section><section id="desk"><div id="board"></div><div id="cap" aria-live="polite"></div><div id="act"></div></section></main>
-<div id="draw" hidden></div>
-<script src="katex/katex.min.js"></script><script src="lesson.js"></script><script src="sound.js"></script><script src="scene.js"></script><script src="engine.js"></script>
-</body></html>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="page.css"></head><body>
+<header><div class="g"><div>
+<h1>飽和，<br>是三角形用完了</h1>
+<p class="lead">$I_D$–$V_D$ 曲線為什麼會變平？標準答案是「通道夾止了」。這句話沒錯，卻留下一個漏洞：夾止處 $Q_n=0$，而電流是電荷乘速度，為什麼電流偏偏在這時<b>最大</b>？</p>
+<p>答案在這張圖裡。上半部是反轉層電荷對通道電位的關係，一條斜線。<b>藍色面積就是電流。</b>$V_D$ 只決定你切到哪裡。</p>
+<p>切到斜線的盡頭，三角形就用完了。$V_D$ 再大，也沒有面積可以加。這一頁從這張圖推出線性區、飽和電壓、平方律，再用同一個觀點說明電晶體為什麼能放大。</p>
+</div><figure data-out="夾止之後，V_D 再加大，電流還會增加，或是會掉到零"><svg id="f0"></svg><div id="k0"></div>
+<figcaption>上下兩張圖共用橫軸。紅線是切口的高度，也就是汲極端還剩多少電荷；它同時是下圖曲線的斜率。</figcaption></figure></div></header>
+
+<section data-src="76" id="s1"><h2>電流處處相等，所以電荷少的地方，電場必須大</h2><div class="g"><div>
+<p>先不管夾止。穩態時通道裡沒有任何一處會累積電子，所以從源極到汲極，每個截面流過的 $I_D$ 都一樣：</p>
+<div class="eq" data-from="continuity">$$I_D = W\,|Q_n(x)|\,\mu_n\,\frac{dV_c}{dx}$$</div>
+<p>左邊是常數，右邊就只能互相補償。$|Q_n|$ 掉到五分之一，$dV_c/dx$ 就得變成五倍。通道靠近汲極時不是「快要不通」，而是<b>用電場換電荷</b>。</p>
+<p>所以 $Q_n\to0$ 不代表 $I_D\to0$，它代表電場被推向極大。夾止是這場交換走到極限的地方。</p>
+<p class="src">講義第 76 頁，定值移動率模式。</p>
+</div><figure data-out="汲極端電荷少，所以那裡的電流比較小"><svg id="f1"></svg><div id="k1"></div><figcaption>條件為剛好夾止。兩者都以源極端的值為 1。移動位置，看乘積。</figcaption></figure></div></section>
+
+<section data-src="76–78, 82–83" id="s2"><h2>移一次項，電流就變成面積</h2><div class="g"><div>
+<p>把 $dx$ 移到左邊，兩邊從源極積到汲極。左邊的 $I_D$ 是常數，直接提出來：</p>
+<div class="eq" data-from="continuity">$$I_D\,L = W\mu_n\int_0^{V_D}|Q_n|\,dV_c$$</div>
+<p>右邊的積分，就是 $|Q_n|$ 對 $V_c$ 圖下的面積。整個元件的細節只剩一條線的形狀。簡化基體電荷近似說這條線是直的：</p>
+<div class="eq" data-from="given">$$|Q_n| \approx C_{ox}\,[\,V_G-V_{th}-mV_c\,]$$</div>
+<p>高度 $V_G-V_{th}$，斜率 $-m$。接下來的每一個結果都不必再算積分，看圖就好。</p>
+<h3>切得很淺：線性區</h3>
+<p>切下來的幾乎是長方形，高 $V_G-V_{th}$、寬 $V_D$。所以 MOSFET 像一個由閘極控制的電阻。</p>
+<div class="eq" data-from="area">$$I_D\approx k_n(V_G-V_{th})V_D$$</div>
+<h3>切到一半：三極管區</h3>
+<p>長方形要扣掉右上角缺的小三角形，底 $V_D$、高 $mV_D$。那個惱人的二次項，就是這一塊。</p>
+<div class="eq" data-from="area">$$I_D=k_n\Big[(V_G-V_{th})V_D-\tfrac{m}{2}V_D^2\Big]$$</div>
+<p class="src">講義的 (8.10) 式。</p>
+<h3>切到底：飽和電壓與飽和電流</h3>
+<p>三角形的底長是高除以斜率，面積是二分之一底乘高：</p>
+<div class="eq" data-from="area">$$V_{D(sat)}=\frac{V_G-V_{th}}{m}$$</div>
+<div class="eq" data-from="area">$$I_{D(sat)}=k_n\frac{(V_G-V_{th})^2}{2m}$$</div>
+<p><b>平方從哪來？</b>$V_G-V_{th}$ 加倍，三角形的高加倍，底也加倍。這是相似三角形，面積當然是四倍。</p>
+<p><b>$m$ 為什麼是壞事？</b>$m$ 是斜率。線越陡，底越短，三角形越小：提早飽和，而且飽和電流較低。</p>
+<p class="src">$k_n\equiv\frac WL\mu_nC_{ox}$。講義第 76–78、82–83 頁。</p>
+</div><figure data-out="飽和電流和 V_G−V_th 成正比；m 只是修正係數，不影響何時飽和"><div class="pre" id="p2"></div><svg id="f2"></svg><div id="k2"></div>
+<figcaption>面積的單位是 V²，乘上 $k_n$ 就是電流。取 $k_n=1000$ µA/V²（講義第 76 頁的例子），面積 0.5 就是 500 µA。淡線是 $V_G-V_{th}=1$ V、$m=1.25$ 的參考。</figcaption></figure></div></section>
+
+<section data-src="78, 93, 95" id="s3"><h2>$Q_n(L)=0$ 和 $dI_D/dV_D=0$，說的是同一件事</h2>
+<p>講義把這兩個條件用大括號並列，當作飽和電壓的定義。它們看起來一個是物理、一個是數學，其實從圖上看是同一句話：切口往右推一點點 $dV_D$，增加的面積是一條細長條，高度正是汲極端剩下的電荷。</p>
+<div class="eq" data-from="area">$$g_d\equiv\frac{dI_D}{dV_D}=\frac WL\mu_n\,|Q_n(L)|$$</div>
+<p><b>輸出特性曲線在任何一點的斜率，都在告訴你汲極端還剩多少電荷。</b>曲線變平，是因為那裡沒有電荷了；反過來也一樣。以後看到任何一條 $I_D$–$V_D$ 曲線，你都可以直接讀出通道末端的狀態。</p>
+<p>這也回答了開頭的漏洞。$Q_n(L)=0$ 說的是「再加一點 $V_D$ 能多多少」等於零，不是「電流」等於零。零的是<b>邊際</b>，不是<b>總量</b>。</p>
+<p class="src">講義第 78、93、95 頁。用斜率讀出汲極端電荷，是補充的觀點。</p></section>
+
+<section data-src="92, 94–99" id="s4"><h2>夾止之後，通道再也看不見汲極</h2><div class="g"><div>
+<p>$V_D$ 繼續加大，多出來的 $\Delta V_D=V_D-V_{D(sat)}$ 去了哪裡？夾止點從 $x=L$ 退到 $x=L'$，中間空出一段空乏區，$\Delta V_D$ 全部落在這裡：</p>
+<div class="eq" data-from="poisson">$$\Delta L=\sqrt{\frac{2\varepsilon_s\Delta V_D}{qN_A}},\qquad \mathcal E_{ave}=\frac{\Delta V_D}{\Delta L}$$</div>
+<p>電子到了 $L'$，立刻被這個高電場掃進汲極。這一段不決定電流，它只負責收下送來的電子。</p>
+<p>關鍵是 $L'$ 左邊：它的末端電位<b>永遠是 $V_{D(sat)}$</b>，不管汲極加多少。只要 $\Delta L\ll L$，左邊的壓降和電阻 $R_C$ 都不變，所以</p>
+<div class="eq" data-from="area">$$I_D=\frac{V_{D(sat)}}{R_C}=I_{D(sat)}$$</div>
+<p><b>夾止區是一道隔牆。</b>閘極能控制通道，汲極卻影響不到它。輸入管得到輸出，輸出管不回輸入，這就是電流源，也是電晶體能放大的原因。三極管區沒有這道牆，所以只是可變電阻。</p>
+<p class="src">講義第 92、94–97、99 頁。第 99 頁說這像 BJT 的電晶體作用，「隔牆」是補充的說法。</p>
+</div><figure data-out="多出來的 V_D 會平均分給整條通道，把電子推得更快"><svg id="f4"></svg><div id="k4"></div><figcaption>$L=1\ \mu$m、$N_A=10^{17}$ cm⁻³，$\Delta L$ 按公式的比例繪製，沒有放大。淡線是剛好夾止時的電位。</figcaption></figure></div></section>
+
+<section data-src="97" id="s5"><h2>通道變短，隔牆就漏了</h2><div class="g"><div>
+<p>隔牆本身佔空間。$\Delta L$ 只看 $\Delta V_D$ 和 $N_A$，不會跟著 $L$ 一起縮小。$L$ 越短，被吃掉的比例越高：</p>
+<div class="eq" data-from="area">$$I_D=I_{D(sat)}\frac{L}{L-\Delta L}$$</div>
+<p>曲線開始上翹，汲極又影響得到電流了。後果可以用一個數字看：單顆電晶體的最大電壓增益 $g_mr_o$。</p>
+<p>只算這一個效應，$L$ 從 1 µm 縮到 0.1 µm，增益就從大約 107 掉到 7。這是類比電路設計者常常不用最短通道的原因之一。FinFET 和環繞式閘極想搶回來的，也是閘極對通道的控制權。</p>
+<p class="src">講義第 97 頁：短通道的 $R_C$ 隨 $\Delta L$ 下降，輸出阻抗與電壓增益變差。增益估算是補充：$N_A=10^{18}$ cm⁻³、$V_G-V_{th}=1$ V、$\Delta V_D=1$ V，未計 DIBL 和速度飽和，真實元件會更差。</p>
+</div><figure><svg id="f5"></svg><figcaption>兩軸都是對數。只有通道長度調變一個效應的估算，用來看趨勢，不能當設計值。</figcaption></figure></div></section>
+
+<section data-src="76, 78；估算為補充" id="s6"><h2>這張圖在哪裡會騙你</h2>
+<p>$Q_n(L')=0$ 不可能完全成立。電流不是零，電荷若是零，速度就得無限大。矽裡的電子最快大約 $10^7$ cm/s，所以夾止點至少得留下</p>
+<div class="eq" data-from="continuity">$$|Q_n|_{min}=\frac{I_{D(sat)}}{W\,v_{sat}}\quad\Rightarrow\quad\frac{|Q_n|_{min}}{|Q_n(0)|}=\frac{\mu_n(V_G-V_{th})}{2mL\,v_{sat}}$$</div>
+<div class="scroll"><table><thead><tr><th>通道長度</th><th>夾止點至少剩下</th><th>可以怎麼想</th></tr></thead><tbody>
+<tr><td>10 µm</td><td>2%</td><td>「電荷是零」是很好的近似</td></tr>
+<tr><td>1 µm</td><td>22%</td><td>圖像還對，數字開始偏</td></tr>
+<tr><td>0.1 µm</td><td>223%</td><td>需要的比原有的還多，自相矛盾：模型已經失效</td></tr></tbody></table></div>
+<p>最後一列的意思是，電子在電荷用完之前就先達到最高速度。電流改由速度飽和決定，三角形還沒切到底就停了，所以 $V_{D(sat)}$ 比公式小，$I_{D(sat)}$ 也從平方律漸漸變成接近正比於 $V_G-V_{th}$。</p>
+<p>考試問的是長通道，照講義寫 $Q_n(L)=0$。但要知道這句話準到什麼程度。</p>
+<p class="src">取 $\mu_n=580$ cm²/V·s（講義第 76 頁）、$V_G-V_{th}=1$ V、$m=1.3$。</p></section>
+
+<section id="s7" data-src="76–99"><h2>寫寫看</h2><p>先寫完再看答案，自己對評分要點。配分是我估的。你寫的內容只存在這台裝置的瀏覽器裡。</p><div id="q"></div></section>
+<footer>依課程講義第 8 章的符號與順序重寫，標「補充」的內容不在講義裡。本頁還沒有請老師審過。</footer>
+<script src="katex/katex.min.js"></script><script src="page.js"></script></body></html>
