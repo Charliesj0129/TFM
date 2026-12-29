@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>C–V 曲線是一把尺</title>
+<meta name="claude:search" content="一頁中文的 MOS 電容講解，把 C–V 曲線當成量測回應電荷有多遠的尺，統一說明堆積、平帶、空乏、低頻與高頻強反轉、深度空乏，並證明電場屏蔽比例就是 C 除以 Cox。含可切換量測方式的截面圖、起始電壓估算、氧化層電荷與界面能態造成的平移和扁平化，以及五題手寫練習。也可稱為電場屏蔽與 C-V 曲線互動講義。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="page.css"></head><body data-core="ruler">
+<header><div class="g"><div>
+<h1>C–V 曲線<br>是一把尺</h1>
+<p class="lead">同一顆 MOS 電容，同樣加 $V_G=2.5$ V，強反轉層好好地在那裡。用 0.1 Hz 的慢訊號量，電容接近 $C_{ox}$；用 1 MHz 量，只剩兩成。<b>元件沒變，為什麼答案差四倍？</b></p>
+<p>因為電容不是在問「有多少電荷」。它問的是：我把閘極電壓晃一下，<b>來回應的那一點電荷，離閘極多遠？</b></p>
+<p>近，電容就大；遠，電容就小。低頻時，表面的電子來得及回應；高頻時，只剩空乏區另一頭的電洞能動。圖上兩條紅線的距離，就是電容計讀到的東西。</p>
+</div><figure data-out="高頻電容小，是因為高頻時反轉層不見了"><div class="pre" id="p0"></div><svg id="f0"></svg><div id="k0"></div>
+<figcaption>上圖是截面，紅線是 $dQ_m$ 和 $dQ_s$ 的平均位置，藍色是反轉層，淺灰是空乏區。氧化層 10 nm 已換算成 30 nm 的矽，兩段才能用同一把尺量。$N_A=10^{17}$ cm⁻³。圖用精確式計算，高頻是 102 nm；講義的近似式 $W_{D(max)}$ 給 104 nm。</figcaption></figure></div></header>
+
+<section data-src="127–128, 131–135" id="s1"><h2>六種狀態，只是六個距離</h2>
+<p>$V_G$ 增加一點，閘極多了 $dQ_m$，半導體就多了等量相反的 $dQ_s$。這兩片電荷之間的電場增加，電壓也跟著增加。距離越遠，同樣的電荷要付越多電壓，所以電容越小：</p>
+<div class="eq" data-from="poisson">$$\frac1C=\frac{dV_G}{dQ_m}=\frac{dV_{ox}}{dQ_m}+\frac{dV_s}{dQ_m}=\frac{1}{C_{ox}}+\frac{1}{C_s},\qquad C_s=\frac{\varepsilon_s}{\bar x}$$</div>
+<p>$\bar x$ 是<b>電荷增量</b> $dQ_s$ 的平均深度。不是全部電荷的位置，是「多出來的那一點」的位置。講義的串接公式不必分狀態背，每次只要問 $\bar x$ 在哪裡：</p>
+<div class="scroll"><table><thead><tr><th>狀態</th><th>誰來回應</th><th>在多遠的地方</th><th>結果</th></tr></thead><tbody>
+<tr data-from="ruler"><td>堆積</td><td>電洞（多數載子）</td><td>表面，$\bar x\approx0$</td><td>$C\approx C_{ox}$</td></tr>
+<tr data-from="ruler"><td>平帶</td><td>電洞</td><td>一個德拜長度，$L_D$</td><td>$C=C_{fb}$</td></tr>
+<tr data-from="ruler"><td>空乏、弱反轉</td><td>電洞</td><td>空乏區邊緣，$W_D$ 隨 $V_G$ 變寬</td><td>$C$ 一路下降</td></tr>
+<tr data-from="ruler"><td>強反轉，低頻</td><td>電子（少數載子）</td><td>回到表面，$\bar x\approx0$</td><td>$C\approx C_{ox}$</td></tr>
+<tr data-from="ruler"><td>強反轉，高頻</td><td>電洞，電子來不及</td><td>停在 $W_{D(max)}$</td><td>$C=C_{min}$</td></tr>
+<tr data-from="ruler"><td>深度空乏</td><td>電洞，反轉層還沒建立</td><td>超過 $W_{D(max)}$，繼續變遠</td><td>$C&lt;C_{min}$</td></tr></tbody></table></div>
+<p>前三列的回應者都是多數載子，反應極快，所以 $V_G\lt V_{th}$ 時曲線和頻率無關。只有強反轉以後，換成少數載子上場，頻率才開始有差別。</p>
+<p><b>高頻時反轉層還在。</b>它是被緩慢的直流 $V_G$ 養出來的，只是跟不上快速的 $v_g$。它不見的情況叫深度空乏，那是另一條更低的曲線。</p>
+<p class="src">講義第 7 章第 127–128、131–135 頁。用平均深度統一各狀態是補充，由泊松方程式可以證明精確成立。講義第 128 頁平帶式印成 $\varepsilon_s/L_D$，但相加的是電容倒數，應為 $L_D/\varepsilon_s$。</p></section>
+
+<section data-src="79–81, 134" id="s2"><h2>屏蔽和 C–V，是同一件事</h2><div class="g"><div>
+<p>強反轉後再加 $\Delta V_G$，新增的電力線從閘極出發，到表面就被 $\Delta Q_{inv}$ 接走，進不到空乏區。所以 $V_s$ 幾乎不動，$W_D$ 停在最大值，$\Delta V_G$ 幾乎全落在氧化層。這就是電場屏蔽。</p>
+<p>「幾乎全落在氧化層」是多少？把分壓寫出來：</p>
+<div class="eq" data-from="ruler">$$\frac{dV_{ox}}{dV_G}=\frac{dQ_m/C_{ox}}{dQ_m/C}=\frac{C}{C_{ox}}$$</div>
+<p><b>$C/C_{ox}$ 就是屏蔽的成績單。</b>低頻曲線往上爬回 $C_{ox}$，和 $V_s$ 對 $V_G$ 的曲線變平，是同一個事實畫了兩次。講義把它們放在兩節，你只要記一件。</p>
+<h3>為什麼電子有本事接走全部？</h3>
+<p>波茲曼關係：表面電子濃度隨 $V_s$ 指數增加，$V_s$ 只多 60 mV，表面電子濃度就變成 10 倍。要多少電荷都有，而且只花一點點 $V_s$，所以 $C_s=dQ_s/dV_s$ 極大。</p>
+<p>空乏區做不到。它要多一點電荷，只能把邊界往外推，付出整段距離的電壓。</p>
+<h3>屏蔽之後，MOS 變簡單了</h3>
+<div class="eq" data-from="ruler">$$Q_{inv}\approx-C_{ox}(V_G-V_{th})$$</div>
+<p>$V_{th}$ 之前的電壓用來準備表面，之後的電壓全用來放電子。這就是第 8 章所有電流公式的起點。</p>
+<p class="src">講義第 7 章第 79–81、134 頁。分壓等式的寫法是補充。</p>
+</div><figure data-out="一過 V_th，屏蔽就瞬間完成，V_s 完全不再增加"><svg id="f2"></svg><div id="k2"></div><figcaption>精確解。上圖的虛線是 $2V_p$。下圖把這一刻的 $\Delta V_G=100$ mV 分成兩份；藍色那份佔的比例就是低頻的 $C/C_{ox}$。</figcaption></figure></div></section>
+
+<section data-src="109–110, 131, 135" id="s3"><h2>再生時間是微秒，為什麼低頻要低到 10 Hz？</h2>
+<p>講義說再生時間約 µs，照理 100 kHz 也該跟得上。這裡少想了一步：µs 是<b>一個</b>再生中心的步調，但反轉層要的是<b>一大群</b>電子，而空乏區每秒只生得出這麼多：</p>
+<div class="eq" data-from="srh">$$J_{gen}=qUW_D\approx\frac{q\,n_i}{\tau_n+\tau_p}W_{D(max)}\approx 8\ \text{nA/cm}^2$$</div>
+<p>要讓反轉層跟上，每秒需要 $C_{ox}\,dV_G/dt$ 的電荷。兩者相等，就得到一個速度上限：</p>
+<div class="eq" data-from="srh">$$\left.\frac{dV_G}{dt}\right|_{max}=\frac{J_{gen}}{C_{ox}}\approx0.02\ \text{V/s}$$</div>
+<p>一個數字，同時解釋講義第 131 頁的兩個量測參數：</p>
+<div class="scroll"><table><thead><tr><th>什麼太快</th><th>上限</th><th>超過會看到</th></tr></thead><tbody>
+<tr><td>交流訊號 $v_g$（振幅 10 mV）</td><td>約 0.4 Hz；$\tau$ 短 10 倍時約 4 Hz</td><td>高頻曲線，停在 $C_{min}$</td></tr>
+<tr><td>直流 $V_G$ 的調升速度</td><td>約 0.02 V/s，走 1 V 要 40 秒</td><td>深度空乏，低於 $C_{min}$</td></tr></tbody></table></div>
+<p><b>那電晶體怎麼能跑 GHz？</b>因為它不等再生。n⁺ 源極和汲極就在旁邊，電子直接流進通道，約 ps 就到。同一個閘極，只要源、汲極接地，1 MHz 也會量到低頻那條曲線。頻率效應不是反轉層的本性，是<b>電子從哪裡來</b>的問題。</p>
+<p class="src">再生來源、$U$ 和 ps 供應見講義第 7 章第 109–110 頁；深度空乏見第 135 頁。速度上限是補充的數量級估算，取 $\tau_n=\tau_p=1\ \mu$s、$n_i=10^{10}$ cm⁻³。真實元件有界面再生，會快一些。</p></section>
+
+<section data-src="81, 128, 137–138" id="s4"><h2>工廠怎麼用這把尺</h2><div class="g"><div>
+<p>切開晶片才看得到的東西，C–V 不用切就量得到。每一段曲線洩漏一個祕密：</p>
+<div class="scroll"><table><thead><tr><th>讀哪裡</th><th>得到什麼</th></tr></thead><tbody>
+<tr><td>堆積區 $C_{ox}=345$ nF/cm²</td><td>氧化層厚度 $\varepsilon_{ox}/C_{ox}=10$ nm</td></tr>
+<tr><td>$C_{min}/C_{ox}=0.22$</td><td>$W_{D(max)}=104$ nm，反推 $N_A=10^{17}$ cm⁻³</td></tr>
+<tr><td>整條左移 0.23 V</td><td>$\phi_{ms}$ 已知時，$Q_{ox}/q=5\times10^{11}$ cm⁻²</td></tr>
+<tr><td>斜坡變緩</td><td>界面能態 $Q_{it}$，界面品質不好</td></tr></tbody></table></div>
+<h3>為什麼一個平移，一個變形？</h3>
+<p>$Q_{ox}$ 是定值，在每個 $V_s$ 都多扣同樣的電壓 $-Q_{ox}/C_{ox}$，所以整條一起移，形狀不變。$\phi_{ms}$ 也是定值，道理相同。</p>
+<p>$Q_{it}$ 會隨 $V_s$ 改變。能帶每彎一點，就有更多界面能態被填，得多付一點 $V_G$。同樣的 $V_s$ 變化被拉長到更大的 $V_G$ 範圍，曲線就扁了。訊號夠慢時，界面能態也會跟著回應，等於和 $C_s$ 並聯一個 $C_{it}$，所以 $C_x=C_s+C_{it}$。</p>
+<p>判斷法只有一句：<b>這個電荷會不會跟著 $V_s$ 變？</b></p>
+<p class="src">講義第 7 章第 137–138 頁。表中數字是本頁的例子。</p>
+</div><figure data-out="界面能態電荷和固定氧化層電荷一樣，只會讓曲線平移"><svg id="f4"></svg><div id="k4"></div><figcaption>高頻曲線，虛線是理想情況。界面能態密度設為均勻，在 $V_s=V_p$ 時淨電荷為零。</figcaption></figure></div></section>
+
+<section data-src="79, 117" id="s5"><h2>這把尺的誤差</h2>
+<p><b>$V_s$ 沒有真的停住。</b>強反轉後取 $V_s=2V_p$ 是近似。精確解在 $V_G=V_{th}+1$ V 時，$V_s$ 又多了 0.14 V。剛好在 $V_{th}$ 時，屏蔽也只完成 37%；要再過 0.5 V 才到 92%。</p>
+<p><b>電子不會貼在表面上。</b>量子侷限讓電子平均離表面約 1 nm，尺就多量了 1 nm 的矽，相當於 0.3 nm 的氧化層：</p>
+<div class="eq" data-from="ruler">$$d_{oxe}\approx d_{ox}+\frac{\varepsilon_{ox}}{\varepsilon_s}\times1\ \text{nm}\approx d_{ox}+0.3\ \text{nm}$$</div>
+<p>10 nm 的氧化層，誤差 3%，沒人在意。1.5 nm 的氧化層，誤差 20%：你花大錢把氧化層做薄，有一部分被電子自己站的位置抵銷了。</p>
+<p>考試問的是長通道、厚氧化層的理想 MOS，照講義寫 $V_s\approx2V_p$、$C\approx C_{ox}$。</p>
+<p class="src">講義第 7 章第 79、117 頁。百分比是補充的計算。</p></section>
+
+<section id="s6" data-src="79–81, 110, 127–138"><h2>寫寫看</h2><p>前兩題和作業 13 第 3、4 題同型。先寫完再看答案，自己對評分要點。配分是我估的。你寫的內容只存在這台裝置的瀏覽器裡。</p><div id="q"></div></section>
+<footer>依課程講義第 7 章的符號與順序重寫，標「補充」的內容不在講義裡。本頁還沒有請老師審過。</footer>
+<script src="katex/katex.min.js"></script><script src="lib.js"></script><script src="page.js"></script></body></html>

@@ -1,6 +1,6 @@
 # 教學做法
 
-決策規則在 [PRINCIPLES.md](../PRINCIPLES.md)，這裡只說明怎麼落實五個教學要求。
+決策規則在 [design-principles.md](design-principles.md)，這裡只說明怎麼落實五個教學要求。
 
 | 要求 | 怎麼做 | 常見的假貨 |
 |---|---|---|

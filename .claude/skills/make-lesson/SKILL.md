@@ -5,7 +5,7 @@ description: 把理工科講義、習題或論文轉成一頁有核心洞見的�
 
 # 把教材變成一頁有洞見的講義
 
-先讀 `PRINCIPLES.md` 和 `GOALS.md`。範本是 `lessons/pinch-off/`。
+先讀 `docs/design-principles.md` 和 `docs/project-goals.md`。範本是 `lessons/pinch-off/`。
 
 ## 1. 先找論點，還不要做畫面
 
@@ -28,7 +28,7 @@ description: 把理工科講義、習題或論文轉成一頁有核心洞見的�
 `lessons/<代號>/index.html` 和 `page.js`，版面用 `engine/page/page.css`。
 
 - 標題是一句主張，不是主題名稱。
-- 每個獨立公式用 `<div class="eq" data-from="…">` 標明從哪裡推出來；由核心圖推出的寫 `area`。
+- 每個獨立公式用 `<div class="eq" data-from="…">` 標明從哪裡推出來；由核心圖推出的，寫成 `<body data-core>` 的值。
 - 每一段用 `data-src` 寫教材頁碼。**頁碼要打開那一頁核對**，以投影片上印的編號為準。
 - 圖上的數值由方程式算。
 - 練習至少四題，要自己動筆，含計算、改錯、遷移，並附評分要點。
@@ -36,7 +36,7 @@ description: 把理工科講義、習題或論文轉成一頁有核心洞見的�
 
 ## 4. 驗證
 
-`tools/build.py` → `tools/goals.py` → `tools/test_page.js <代號> <截圖資料夾>` → 看截圖，操作每個按鈕。測試裡的數值比對要改成這堂課的物理量。
+`tools/build.py` → `tools/goals.py` → `tools/test_page.js <代號> <截圖資料夾>` → 看截圖，操作每個按鈕。數值比對寫在 `lessons/<代號>/verify.js`，回傳每一項的相對誤差，必須小於 1%。
 
 ## 5. 交付
 

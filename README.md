@@ -12,11 +12,15 @@
 
 ## 怎麼決定做什麼
 
-- [PRINCIPLES.md](PRINCIPLES.md)：衝突時選哪邊
-- [GOALS.md](GOALS.md)：怎麼知道有變好
+- [docs/design-principles.md](docs/design-principles.md)：衝突時選哪邊
+- [docs/project-goals.md](docs/project-goals.md)：怎麼知道有變好
 - [docs/research](docs/research)：做過的判斷和證據
 
-這個流程取自 [elemental-agent-skills](https://github.com/frankchu91/elemental-agent-skills) 的三個 skill。
+
+## 課程
+
+- `cv-ruler`：電場屏蔽與 C–V 曲線
+- `pinch-off`：夾止與飽和
 
 ## 建置
 

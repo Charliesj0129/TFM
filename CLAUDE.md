@@ -3,7 +3,7 @@
 把理工科教材轉成一頁有核心論點的互動講義。做新課時用 `make-lesson` skill。
 
 - 對使用者用繁體中文（台灣用語）。
-- 取捨前先讀 `PRINCIPLES.md`；宣稱「變好了」前先跑 `GOALS.md` 的量法；想加新東西，先在 `docs/research/` 寫下可以被推翻的主張和門檻。
+- 取捨前先讀 `docs/design-principles.md`；宣稱「變好了」前先跑 `docs/project-goals.md` 的量法；想加新東西，先在 `docs/research/` 寫下可以被推翻的主張和門檻。
 - 改完依序跑 `tools/build.py`、`tools/goals.py`、`tools/test_page.js`，再親眼看截圖。
 - 不加旁白、音效、可聽化、抽籤、分數。理由見 `docs/research/2026-12-29-interaction-audit.md`。
 - `site/` 是產生的，改 `lessons/` 或 `engine/`。

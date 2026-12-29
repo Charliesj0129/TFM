@@ -1,17 +1,9 @@
 {
-const $=i=>document.getElementById(i),K=(s,d)=>katex.renderToString(s,{throwOnError:false,displayMode:d});
-const math=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())if(w.currentNode.data.includes('$'))a.push(w.currentNode);a.forEach(n=>{const s=document.createElement('span');s.innerHTML=n.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g,(_,d,i)=>K((d||i).replace(/&lt;/g,'<').replace(/&amp;/g,'&'),!!d));n.replaceWith(...s.childNodes)})};
 // 物理：全頁共用
 const area=(v,o,m)=>{const u=Math.min(v,o/m);return o*u-m*u*u/2};          // V²，I_D = k_n × area
 const q=x=>Math.sqrt(Math.max(0,1-x));                                      // 剛好夾止時 Qn(x)/Qn(0)，x 以 L 為 1
 const dL=(dv,na)=>Math.sqrt(2*1.036e-12*Math.max(0,dv)/(1.602e-19*na))*1e4; // µm
 const gain=L=>{const d=dL(1,1e18);return 2*(L-d)/(d/2)};                    // g_m r_o，V_G−V_th=1 V、ΔV_D=1 V
-const sub=(a,b)=>`${a}<tspan dy="5" font-size="11">${b}</tspan><tspan dy="-5">&#8203;</tspan>`;
-const T=(x,y,t,a='start',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c?`style="fill:var(--${c})"`:''}>${t}</text>`;
-const P=(pts,c,w=2.5,x='')=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="${w}" ${x}/>`;
-const R=(n,a,b)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
-const fig=(id,h,draw)=>{const s=$(id),go=()=>{const w=s.clientWidth;if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.style.height=h+'px';s.innerHTML=draw(w,h)};new ResizeObserver(go).observe(s);s.setAttribute('role','img');return go};
-const knob=(host,id,label,a,b,st,v,u,d,f)=>{const l=document.createElement('label');l.className='k';l.innerHTML=`<span>${label}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output></output>`;math(l);const i=l.children[1],o=l.children[2],up=()=>{o.textContent=(+i.value).toFixed(d)+' '+u;f(+i.value)};i.oninput=up;$(host).append(l);const set=x=>{i.value=x;up()};up();return set};
 math(document.body);
 
 // 核心圖：上為 |Qn|/Cox 對 Vc，下為 I_D 對 V_D，共用橫軸
@@ -62,8 +54,6 @@ const Q=[
 ['同學寫：「夾止之後汲極端沒有電荷，電阻變成無限大，所以電流降為零。」指出錯在哪一步。','前半句在長通道近似下可以接受，錯在從「電荷少」跳到「電流小」。穩態電流處處相等，電荷少的地方由更大的電場補償。$Q_n(L)=0$ 對應的是 $dI_D/dV_D=0$，也就是電流不再<b>增加</b>。而且夾止區很短、電場很強，會把電子掃過去，並不會擋住它們。',['指出混淆了增加量（$g_d$）和總量（$I_D$）（5 分）','用電流連續說明電場會補償（3 分）','說出夾止區的高電場會把電子掃到汲極（2 分）']],
 ['兩顆長通道元件只差在基體摻雜，B 的 $N_A$ 比 A 高。在相同的 $V_G-V_{th}$ 下，兩條 $I_D$–$V_D$ 曲線哪裡相同、哪裡不同？不要代公式，用三角形說明。','$N_A$ 高，$C_s$ 就大，$m=1+C_s/C_{ox}$ 也大。三角形的高相同，但 B 的斜邊比較陡、底比較短。所以：$V_D$ 很小時兩條曲線的起始斜率相同（高度相同，假設移動率也相同）；B 較早飽和；B 的飽和電流較低，兩者的比是 $m_A/m_B$。',['$N_A\\uparrow\\Rightarrow C_s\\uparrow\\Rightarrow m\\uparrow$（3 分）','起始斜率相同，因為三角形的高相同（3 分）','B 的底較短，所以較早飽和、飽和電流較低（4 分）']]
 ];
-const store={get:()=>{try{return JSON.parse(localStorage.getItem('sf:pinch-page')||'{}')}catch(e){return{}}},set:v=>{try{localStorage.setItem('sf:pinch-page',JSON.stringify(v))}catch(e){}}},S=store.get();
-$('q').innerHTML=Q.map(([t,a,p],i)=>`<div class="t"><p>${t}</p><textarea id="w${i}" aria-label="第 ${i+1} 題作答"></textarea><div class="pre"><button id="b${i}" aria-expanded="false">對答案</button></div><div class="ans" id="a${i}" hidden><p>${a}</p>${p.map((x,k)=>`<label><input type="checkbox" id="c${i}-${k}"><span>${x}</span></label>`).join('')}</div></div>`).join('');math($('q'));
-Q.forEach(([,,p],i)=>{const w=$('w'+i),a=$('a'+i),b=$('b'+i);w.value=S['w'+i]||'';w.oninput=()=>{S['w'+i]=w.value;store.set(S)};b.onclick=()=>{a.hidden=!a.hidden;b.textContent=a.hidden?'對答案':'收起答案';b.setAttribute('aria-expanded',!a.hidden)};p.forEach((_,k)=>{const c=$(`c${i}-${k}`);c.checked=!!S[c.id];c.onchange=()=>{S[c.id]=c.checked;store.set(S)}})});
+practice('pinch-page',Q);
 window.PHYS={area,q,dL,gain};
 }
