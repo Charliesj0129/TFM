@@ -1,0 +1,13 @@
+// 講義式頁面的共用函式
+const $=i=>document.getElementById(i),K=(s,d)=>katex.renderToString(s,{throwOnError:false,displayMode:d});
+const math=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())if(w.currentNode.data.includes('$'))a.push(w.currentNode);a.forEach(n=>{const s=document.createElement('span');s.innerHTML=n.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g,(_,d,i)=>K((d||i).replace(/&lt;/g,'<').replace(/&amp;/g,'&'),!!d));n.replaceWith(...s.childNodes)})};
+const sub=(a,b)=>`${a}<tspan dy="5" font-size="11">${b}</tspan><tspan dy="-5">&#8203;</tspan>`;
+const T=(x,y,t,a='start',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c?`style="fill:var(--${c})"`:''}>${t}</text>`;
+const P=(pts,c,w=2.5,x='')=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="${w}" ${x}/>`;
+const R=(n,a,b)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const fig=(id,h,draw)=>{const s=$(id),go=()=>{const w=s.clientWidth;if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.style.height=h+'px';s.innerHTML=draw(w,h)};new ResizeObserver(go).observe(s);s.setAttribute('role','img');return go};
+const knob=(host,id,label,a,b,st,v,u,d,f)=>{const l=document.createElement('label');l.className='k';l.innerHTML=`<span>${label}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output></output>`;math(l);const i=l.children[1],o=l.children[2],up=()=>{o.textContent=(+i.value).toFixed(d)+' '+u;f(+i.value)};i.oninput=up;$(host).append(l);const set=x=>{i.value=x;up()};up();return set};
+// 練習：Q=[[題目, 答案, [評分要點…]], …]
+const practice=(key,Q)=>{const store={get:()=>{try{return JSON.parse(localStorage.getItem('sf:'+key)||'{}')}catch(e){return{}}},set:v=>{try{localStorage.setItem('sf:'+key,JSON.stringify(v))}catch(e){}}},S=store.get();
+$('q').innerHTML=Q.map(([t,a,p],i)=>`<div class="t"><p>${t}</p><textarea id="w${i}" aria-label="第 ${i+1} 題作答"></textarea><div class="pre"><button id="b${i}" aria-expanded="false">對答案</button></div><div class="ans" id="a${i}" hidden><p>${a}</p>${p.map((x,k)=>`<label><input type="checkbox" id="c${i}-${k}"><span>${x}</span></label>`).join('')}</div></div>`).join('');math($('q'));
+Q.forEach(([,,p],i)=>{const w=$('w'+i),a=$('a'+i),b=$('b'+i);w.value=S['w'+i]||'';w.oninput=()=>{S['w'+i]=w.value;store.set(S)};b.onclick=()=>{a.hidden=!a.hidden;b.textContent=a.hidden?'對答案':'收起答案';b.setAttribute('aria-expanded',!a.hidden)};p.forEach((_,k)=>{const c=$(`c${i}-${k}`);c.checked=!!S[c.id];c.onchange=()=>{S[c.id]=c.checked;store.set(S)}})});};
