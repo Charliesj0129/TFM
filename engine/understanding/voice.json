@@ -1,0 +1,10 @@
+{
+  "model": "kokoro-multi-lang-v1_1",
+  "speaker": 94,
+  "speed": 1.0,
+  "converter": "tw2s",
+  "filter": "loudnorm=I=-18:TP=-2:LRA=7",
+  "sample_rate": 24000,
+  "bitrate": "64k",
+  "version": 1
+}

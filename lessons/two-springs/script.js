@@ -128,7 +128,7 @@ const w1=eq(185,'汲極那根伸長 6 − 1 = 5，出力 5','red',{size:25});wai
 const w2=eq(230,'另外兩根升 1 格，出力 4 + 1 = 5','ink',{size:23});wait(1.4);
 say('兩邊都是 5，剛好平衡。所以結就停在升 1 格的地方。',1.2);
 say('換成符號，就是同一句話：汲極的力，等於另外兩根的力。',.8);
-const w3=eq(295,'C_d(V_D − ΔV_s) = (C_{ox} + C_s)ΔV_s','ink',{size:27});wait(1.4);
+const w3=eq(295,'C_d(V_D − ΔV_s) = (C_{ox} + C_s)ΔV_s','ink',{size:26});wait(1.4);
 yours('DIBL','把 ΔV_s 解出來。',['左邊乘開，把有 ΔV_s 的都搬到右邊。','C_dV_D = (C_{ox} + C_s + C_d)ΔV_s'],{back:b6b});
 const w4=eq(355,'ΔV_s = C_dV_D / (C_{ox}+C_s+C_d)','red',{size:27});wait(1);
 say('代回小數字檢查：1 × 6 ÷ (4 + 1 + 1) = 1。對了。',1.2);
