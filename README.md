@@ -4,7 +4,7 @@
 
 ## 直接試上
 
-下載或開啟這份專案後，用瀏覽器打開下方的 `index.html`，保留旁邊的資料夾。三堂課都能離線使用。預設無聲，勾選「開啟旁白一起想」才有旁白。[先聽 19 秒](docs/voice-sample.mp3)。
+下載或開啟這份專案後，用瀏覽器打開下方的 `index.html`，保留旁邊的資料夾。三堂課都能離線使用。預設無聲，勾選「開啟旁白一起想」才有旁白。[先聽 14 秒](docs/voice-sample.mp3)。
 
 | 教材 | 先問學生 | 兩條路 |
 |---|---|---|
@@ -38,7 +38,7 @@ bash tools/setup_fonts.sh
 bash tools/setup_voice.sh
 ```
 
-最後兩步分別下載字型與語音模型。省略它們仍能用系統字型和無聲版。支援 PDF、PPTX、DOCX、Markdown、TXT，也能直接讀貼上的材料。匯入會留在 `work/`。從一份 PDF 開始的例子如下，檔名和頁碼依原稿調整。
+最後兩步分別下載字型與語音模型（Qwen3-TTS，約 4.5 GB，會一併安裝 `requirements-voice.txt`）。舊課 `mos-switch` 另用 `bash tools/setup_voice.sh --legacy`。省略它們仍能用系統字型和無聲版。支援 PDF、PPTX、DOCX、Markdown、TXT，也能直接讀貼上的材料。匯入會留在 `work/`。從一份 PDF 開始的例子如下，檔名和頁碼依原稿調整。
 
 ```bash
 python3 tools/new_lesson.py thermal-note handout.pdf --kind lecture --pages 3-12

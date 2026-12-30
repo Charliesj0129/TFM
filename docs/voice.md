@@ -1,6 +1,6 @@
 # 旁白與留白
 
-[先聽三句，約 19 秒](voice-sample.mp3)　·　[設定檔](../engine/understanding/voice.json)　·　[六個聲線的篩選結果](research/2026-12-30-understanding-results.md)
+[先聽三句，約 14 秒](voice-sample.mp3)　·　[設定檔](../engine/understanding/voice.json)　·　[聲線怎麼來的](research/2026-12-30-storyteller-voice-results.md)
 
 **開場保持無聲。** 可以在封面勾「開啟旁白一起想」，或播放中按「旁白關」來開聲。整堂課用圖與字就能讀完。沒有音效、配樂、聲音編碼、角色模仿或瀏覽器代唸。按下開始才動筆。學生可以停、倒回、變速、關聲，關掉分頁後不保留開聲偏好。
 
@@ -14,7 +14,7 @@
 >
 > 剩下的那一小段，剛好跟路垂直。
 
-- **聲音**　用自然、鬆弛的中低音，嘴型清楚，句尾收住。不要刻意壓低、氣聲、提高音量宣布答案，或模仿任何老師。合成器沒有「鬆弛」參數，靠原生說話者、短句、停頓與實聽調整。
+- **聲音**　一位說書人。女聲，自然的中音偏低，清澈、咬字靈活、沉著、有厚度，像坐在旁邊講一個有懸念的故事。起伏留給提問和揭曉，不要刻意壓低、氣聲、提高音量宣布答案。使用者指定的四位聲優只用來定方向，不放她們的錄音，不宣稱像誰，也不模仿任何老師。
 - **視線**　先讓聽者知道要看哪一筆，再說這一筆改變什麼。指圖要有位置及物件名稱，避免只說「這個」。別從畫面開頭逐字報讀一長串式子。
 - **重音**　用句序讓關鍵動作落在句尾。一口氣講一個推理動作。兩個「所以」連在一起，就檢查有沒有少一步。
 - **語氣**　用「我們試一個數」「你覺得哪一段會變？」給同伴一個可做的事。刪掉「各位同學請注意」「顯然」「這很簡單」「你答對了」。不要代替學生假裝猜錯或鼓掌。
@@ -56,20 +56,21 @@
 
 ## 本機合成與複聽
 
-先完成 [README 的環境設定](../README.md)。只有第一次取模型、字型和安裝依賴需要網路。沿用專案原本的 [sherpa-onnx 與 Kokoro 雙語模型](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html)。合成與聽寫都在本機。模型放 `models/` 或 `SF_MODELS` 指定目錄，使用前確認模型附帶的授權。
+先完成 [README 的環境設定](../README.md)。只有第一次取模型、字型和安裝依賴需要網路，合成與聽寫都在本機。聲音來自 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)，由 [faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts) 執行。有 CUDA 走 Torch 圖，沒有就走 GGML，指令相同。模型放 `models/` 或 `SF_MODELS` 指定目錄。
 
 ```bash
 bash tools/setup_voice.sh
 python3 tools/film_voice.py --audition
-python3 tools/film_voice.py --sample work/voice/preview-1.mp3
-python3 tools/film_voice.py nearest-point --recheck
+python3 tools/film_voice.py --adopt work/voice/audition/懸念-2.wav
+python3 tools/film_voice.py nearest-point sky-ring first-bad --jobs 2
 python3 tools/produce.py nearest-point --voice --fonts
 ```
 
-1. **選聲線**　`--audition` 以固定短稿測六位說話者。用 Praat 取有聲幀基頻中位數。現選 Kokoro v1.1-zh 的 94 號，速度 1.0，不變調。這是可更換的候選。要改全站聲線，先同音量比較相同稿，聽短句、數字、長句與連續三分鐘。判斷會不會像演講、問題像不像在等你、聽久會不會累。
-2. **合成**　OpenCC `tw2s` 只轉語音輸入，保留畫面繁體。FFmpeg 單次 `loudnorm=I=-18:TP=-2:LRA=7`，單聲道、24 kHz、MP3 64 kb/s。這些是濾鏡目標。短句和有留白的成品實測會偏離。以設定檔與唸法決定音檔代號，改停頓免重錄。換模型檔或處理流程時更新設定檔版次。
-3. **聽寫**　逐段解碼到 16 kHz，SenseVoice 中文聽寫。取中文字的無聲調拼音序列，計算 SequenceMatcher 相似度。`work/voice/<課程>/report.json` 留下預期、聽寫、秒數、相符程度與檔案指紋。低於 0.93 列為必聽。快取的檔案變動會重驗，`--recheck` 可全驗。
-4. **人工複聽**　至少聽開頭、最長一句、帶負號或數量級的推導、每個低分片段和收尾。詞義、聲調、台灣口音、單位和疲勞感要另外聽。未聽過就明列未驗。拼音相符也可能把「跟」辨成「根」。涉及數量級或正負號的疑義先改稿，無法排除就交付無聲版。
-5. **播放**　先測全程無聲，再試開啟、暫停、換速、重看、提問中開關、缺檔。錄音不齊時整堂先建無聲版。執行中若檔案無法播放，頁面會說明並切回無聲。`--silent` 可明確輸出不含錄音的單檔。
+1. **設計**　`--audition` 讀 [voice-designs.json](../engine/understanding/voice-designs.json) 的文字描述，用 VoiceDesign 各造兩個候選。描述寫聽感，不寫真人姓名。數字只排除壞掉的，由人耳挑。
+2. **定聲**　`--adopt` 把選中的一段設成 [storyteller.wav](../engine/understanding/storyteller.wav)，全站都從它複製，每一句才會像同一個人。這段參考音也是合成的。只放自己有權使用的聲音，不要換成真人錄音。換了參考音，三堂課都要重錄。
+3. **合成**　Base 模型照參考音逐句唸。OpenCC `tw2s` 只轉語音輸入，保留畫面繁體。FFmpeg 單次 `loudnorm=I=-18:TP=-2:LRA=7`，單聲道、24 kHz、MP3 64 kb/s。設定檔、參考音與唸法決定音檔代號，改停頓免重錄。
+4. **聽寫**　SenseVoice 逐段聽寫，比對無聲調拼音。低於 0.93 或沒有好好收尾就換亂數重錄，最多三次，仍不過就列為必聽。`work/voice/<課程>/report.json` 留下預期、聽寫、秒數、音高、亂數與檔案指紋。`--recheck` 可全驗。
+5. **人工複聽**　至少聽開頭、最長一句、帶負號或數量級的推導、每個低分片段和收尾。聲調、台灣口音、單位和疲勞感要另外聽。未聽過就明列未驗。拼音相符也可能把「跟」辨成「根」。涉及數量級或正負號的疑義先改稿，無法排除就交付無聲版。
+6. **播放**　先測全程無聲，再試開啟、暫停、換速、重看、提問中開關、缺檔。錄音不齊時整堂先建無聲版。執行中若檔案無法播放，頁面會說明並切回無聲。`--silent` 可明確輸出不含錄音的單檔。
 
-模型、瀏覽器與輸出裝置都可能改變聽感。公開前核對授權，附上已驗和未驗項目。
+沒有 GPU 也能錄，但慢。4 核雲端機上，一句短句約 40 秒。中途停掉再跑，會接著錄沒完成的句子。公開前核對授權，附上已驗和未驗項目。

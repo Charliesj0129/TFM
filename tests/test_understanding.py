@@ -1,5 +1,6 @@
 """python3 -m unittest discover -s tests -v"""
 
+import hashlib
 import json
 import sys
 import unittest
@@ -149,7 +150,13 @@ class CurriculumTest(unittest.TestCase):
         self.assertNotEqual(
             original, clip_id({**self.math, "read": "換一種說法。"}, profile)
         )
-        self.assertNotEqual(original, clip_id(self.math, {**profile, "speaker": 63}))
+        self.assertNotEqual(original, clip_id(self.math, {**profile, "seed": 63}))
+
+    def test_reference_voice(self):
+        """參考音換了卻沒更新指紋，新舊聲線會混在同一堂課。"""
+        profile = json.loads(PROFILE.read_text("utf8"))
+        reference = PROFILE.with_name(profile["reference"]).read_bytes()
+        self.assertEqual(hashlib.sha256(reference).hexdigest(), profile["reference_sha256"])
 
 
 class TransferTest(unittest.TestCase):

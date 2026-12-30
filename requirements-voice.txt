@@ -1,0 +1,4 @@
+-r requirements-authoring.txt
+faster-qwen3-tts==0.5.4
+# Python 3.12 只裝得起新版 numba，librosa 沒有寫明。
+numba>=0.63
