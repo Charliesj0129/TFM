@@ -74,6 +74,6 @@ done
 |---|---|
 | 取捨與驗收 | [設計原則](docs/design-principles.md) · [主要目標與人工複核](docs/project-goals.md) |
 | 名師怎麼教，能推論到哪裡 | [21 位教師與教育研究](docs/research/2026-12-29-teachers.md) · [試作計畫](docs/research/2026-12-29-understanding-plan.md) · [實測結果與限制](docs/research/2026-12-30-understanding-results.md) |
-| 備課與製作 | [教學做法](docs/teaching.md) · [各類來源](docs/sources.md) · [課稿格式](docs/format.md) · [聲音與留白](docs/voice.md) |
+| 備課與製作 | [流水線與關卡](docs/pipeline.md) · [教學做法](docs/teaching.md) · [各類來源](docs/sources.md) · [課稿格式](docs/format.md) · [聲音與留白](docs/voice.md) |
 
 程式碼採 [MIT](LICENSE)。舊圖文頁含 [KaTeX](https://katex.org)（MIT）。隨課字型子集附 [Iansui](site/nearest-point/fonts/iansui-OFL.txt) 和 [Chiron GoRound TC](site/nearest-point/fonts/chiron-OFL.txt) 的 OFL 授權。教材、模型與第三方資源各有自己的授權。未取得原作者或使用者授權前請留在本機。
