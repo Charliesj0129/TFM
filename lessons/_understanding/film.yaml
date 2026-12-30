@@ -1,0 +1,66 @@
+# 從原始材料核對後，逐步替換「待填」。原稿、草稿、學號與答案紀錄不進 git。
+id: __ID__
+kind: __KIND__
+revision: '1'
+title: 待填，一句學生真正困惑的話
+puzzle: 待填，兩個看似合理的預測為什麼互相牴觸
+core: 待填，課後能從空白重畫、重說的一個因果關係
+sources:
+  original:
+    title: 待填，原材料
+    where: 待填，印刷頁碼、圖表或小節
+  beyond:
+    title: 待填，延伸研究或工程依據
+    where: 待填，指出哪些是自編的例子或推論
+terms:
+  待填符號: 待填，物理意義、方向與單位，或對應的操作
+boards:
+  start: {alt: 待填，圖上已知資訊, lines: [待填，保留題目條件]}
+  model: {alt: 待填，核心圖, lines: [待填，先用小例子示意]}
+  other: {alt: 待填，另一個觀點, lines: [待填，同一個量在這裡長什麼樣]}
+  new: {alt: 待填，換情境, lines: [待填，新題的條件]}
+chapters:
+  - id: start
+    title: 待填，矛盾
+    source: original
+    claim: observation
+    steps:
+      - {board: start, say: 待填，從看得到的事開始}
+      - {think: 待填，在紙上先做哪一件事, name: 起步, hints: [待填，先問哪個量不變], role: first}
+      - {board: model, say: 待填，動手走過一次具體小例子, lens: 待填，第一個視角}
+      - {say: 待填，這個很誘人的想法在哪裡走錯, role: trap}
+  - id: connect
+    title: 待填，兩條路相接
+    source: original
+    claim: inference
+    steps:
+      - {board: model, say: 待填，要解開哪一個未知量}
+      - {think: 待填，先寫下一行, name: 關鍵一步, hints: [待填，先說方向, 待填，再縮小一步]}
+      - {derive: 待填，一行推導或一個邏輯動作, why: 待填，這一步憑什麼成立, uses: [待填符號]}
+      - {board: other, say: 待填，換個方法推一次, lens: 待填，第二個視角}
+      - {insight: 待填，同一件事在哪裡相遇, role: bridge}
+  - id: beyond
+    title: 待填，哪裡開始不準
+    source: beyond
+    claim: extension
+    steps:
+      - {board: other, say: 待填，一個實務取捨, role: use}
+      - {say: 待填，拿一個具體反例或極端狀況試, role: limit}
+      - {say: 待填，研究做了什麼，還沒證明什麼, role: research}
+      - {board: new, think: 待填，換情境、改假設，先預測, name: 當堂遷移, hints: [待填，畫出沒改的部分], role: transfer, back: connect}
+      - {say: 待填，回到新條件驗證，別先把答案畫在題目上}
+  - id: rebuild
+    title: 換你從頭推
+    source: original
+    claim: extension
+    steps:
+      - {board: start, think: 待填，闔起筆記只留已知條件, name: 自己重建, hints: [待填，第一步的方向], role: recall, back: start}
+      - {board: model, say: 待填，對照完整推理}
+      - {board: start, think: 待填，回答大一新生為什麼, name: 講給新生, hints: [待填，不用專有名詞看看], role: teach, back: connect}
+      - {say: 待填，白話回收原本的矛盾, pause: 1.5}
+next_day:
+  prompt: 待填，一道未曝光、條件足夠的異情境陌生題，題幹不暗示解法
+  change: 待填，相較當堂換了什麼條件或觀測方式
+  start: 待填，可接受的起手式，允許等價解
+  reason: 待填，獨立推下去的關鍵理由與結論
+  check: 待填，怎樣用限制、量綱、極端值或反例查錯

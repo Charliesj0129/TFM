@@ -1,0 +1,4 @@
+-r requirements.txt
+fonttools==4.69.1
+brotli==1.2.1
+praat-parselmouth==0.4.7

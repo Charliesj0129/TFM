@@ -1,0 +1,22 @@
+{
+  "engine": "faster-qwen3-tts 0.5.4",
+  "models": {
+    "design": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "clone": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+  },
+  "gguf": {
+    "design": "qwen-talker-1.7b-voicedesign-Q8_0.gguf",
+    "clone": "qwen-talker-1.7b-base-Q8_0.gguf",
+    "codec": "qwen-tokenizer-12hz-BF16.gguf"
+  },
+  "language": "Chinese",
+  "reference": "storyteller.wav",
+  "reference_text": "先看那个点。我们把它往右挪一点。如果只能沿着这条线走，你会停在哪里？剩下的那一小段，刚好跟路垂直。",
+  "reference_sha256": "15bf9a1b40005bf5eb4854d915df05c90558b08ac97f660a3519e03f3d02e9b5",
+  "seed": 1,
+  "converter": "tw2s",
+  "filter": "loudnorm=I=-18:TP=-2:LRA=7",
+  "sample_rate": 24000,
+  "bitrate": "64k",
+  "version": 2
+}
