@@ -1,4 +1,0 @@
-interface:
-  display_name: "複核理解課"
-  short_description: "逐段查核推導和原始證據，試播旁白，分開看工程檢查與隔天遷移"
-  default_prompt: "請用 $review-lesson 複核這堂課，指出先洩題、跳步、錄音與證據問題。"

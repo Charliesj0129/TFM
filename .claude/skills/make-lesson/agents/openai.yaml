@@ -1,4 +1,0 @@
-interface:
-  display_name: "把理工材料做成理解課"
-  short_description: "從講義、習題或論文製作逐步手繪課，學生先寫再揭曉，可選旁白"
-  default_prompt: "請用 $make-lesson 將這份材料做成理解模式手繪課，附離線單檔。"

@@ -83,7 +83,7 @@ say('電壓等於電場乘距離。每走一小步，付掉一條細長條。',.
 const vsl=write(x0+12,512,'V_s','ink',{size:34});
 say('全部加起來，就是這塊面積。它正好是 V_s。',.6);
 yours('三角形面積','寫出這個三角形的面積。它等於 V_s。',['三角形面積：½ 乘底乘高。','底是 W_D，高是 qN_A W_D/ε_s。'],{back:b6});
-const e5=eq(394,'V_s = ½ · W_D · qN_A W_D/ε_s','red',{size:24});wait(1.2);
+const e5=eq(394,'V_s = ½ · W_D · qN_A W_D/ε_s','red',{size:26});wait(1.2);
 say('底有一個 W_D，高也有一個 W_D。乘起來，是平方。',.8);
 aha('根號，是因為三角形');
 
@@ -99,7 +99,7 @@ const e7=eq(494,'|Q_s| = √2ε_s qN_A V_s','blue',{size:28,ol:'2εs qNA Vs'});w
 // ── 收據
 erase(q1,e1,e2,e3,e4,e5,e6,e7,ln,base,lab,tri,tf,pk,fill,vsl);const b9=now();NAME=now();plot=show(pot,.8);
 say('全部放回第一行，V_s 換成 2V_p。',.4);
-const r0=eq(140,'V_{th} =','ink',{size:36}),r1=eq(200,'　2V_p','red',{size:34}),n1=write(R+30,234,'把能帶彎到底','dim',{size:25}),r2=eq(300,'+ √2ε_s q N_A(2V_p) / C_{ox}','blue',{size:25,ol:'2εs q NA(2Vp)'}),n2=write(R+30,334,'養空乏區的離子','dim',{size:25});wait(.8);
+const r0=eq(140,'V_{th} =','ink',{size:36}),r1=eq(200,'　2V_p','red',{size:34}),n1=write(R+30,234,'把能帶彎到底','dim',{size:25}),r2=eq(300,'+ √2ε_s q N_A(2V_p) / C_{ox}','blue',{size:28,ol:'2εs q NA(2Vp)'}),n2=write(R+30,334,'養空乏區的離子','dim',{size:25});wait(.8);
 say('還差一筆。真實的 MOS，不加電壓時能帶就已經彎了。',.4);
 say('得先付 V_{fb} 把它拉平，才輪到後面這兩筆。',.4);
 const r3=eq(400,'+ V_{fb}','green',{size:34}),n3=write(R+30,434,'先拉平（圖裡當作 0）','dim',{size:25});
