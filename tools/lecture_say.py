@@ -1,7 +1,8 @@
 """把稿子的一句話（含 $數學$、{代號}）變成聽得懂的中文。
 
 畫面與讀音分開寫，規矩在 docs/voice.md。符號念它的意思，不照字母念，對照表在 lessons/<代號>/read.json：
-symbols 是單一符號的名字，phrases 是整條數學的念法，lines 是整句改寫（左邊是自動念法）。
+symbols 是單一符號的名字，phrases 是整條數學的念法，lines 是整句改寫（左邊是自動念法），
+sounds 把模型念不準的字換成同音字，字幕不受影響。
 念不出來的記號直接報錯，不會偷偷跳過。"""
 
 import json
@@ -91,9 +92,11 @@ def say(x, eno, fno, names):
     x = re.sub("，([。？！；、])", r"\1", x).strip(" ，")
     if x in names.get("lines", {}):
         names.setdefault("hit", set()).add(x)
-        return names["lines"][x]
+        x = names["lines"][x]
+    for a, b in names.get("sounds", {}).items():
+        x = x.replace(a, b)
     return x
 
 
 def load(path):
-    return {"symbols": {}, "phrases": {}, "lines": {}, **json.loads(path.read_text("utf8"))}
+    return {"symbols": {}, "phrases": {}, "lines": {}, "sounds": {}, **json.loads(path.read_text("utf8"))}

@@ -63,6 +63,8 @@ class LectureTest(unittest.TestCase):
     def test_same_name_is_not_said_twice(self):
         names = {"symbols": {"V_G": "閘極電壓"}, "phrases": {}}
         self.assertEqual(say("閘極電壓 $V_G$ 變大。", {}, {}, names), "閘極電壓變大。")
+        names["sounds"] = {"矽": "細"}
+        self.assertEqual(say("矽的 $V_G$ 變大。", {}, {}, names), "細的閘極電壓變大。")
         with self.assertRaises(SystemExit):
             say("$V_X$ 變大。", {}, {}, names)
 

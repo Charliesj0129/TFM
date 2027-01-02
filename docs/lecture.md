@@ -70,7 +70,7 @@ python3 tools/lecture_film.py gate-line         # 影片 → work/gate-line/out/
 
 考題、作業和課本習題不進 git。放在 `work/` 裡，用 `--extra work/…/exam.txt` 接上，講義和影片都吃得到。
 
-旁白的唸法寫在 `lessons/<代號>/read.json`：`symbols` 是單一符號的名字，`phrases` 是整條數學的念法，`lines` 是整句改寫，左邊填自動念法。沒寫到的符號會報錯，對不上的改寫也會報錯。接 `--extra` 的私人稿子時，同名的 `.read.json` 會一起讀。
+旁白的唸法寫在 `lessons/<代號>/read.json`：`symbols` 是單一符號的名字，`phrases` 是整條數學的念法，`lines` 是整句改寫，左邊填自動念法，`sounds` 把模型念不準的字換成同音字，例如矽念成細，字幕照原字。錄完要數一遍常用字被聽錯的比例：平均分數過關，同一個字還是可能三成念錯。沒寫到的符號會報錯，對不上的改寫也會報錯。接 `--extra` 的私人稿子時，同名的 `.read.json` 會一起讀。
 
 錄音、音量和四道錄音關卡都沿用 `tools/film_voice.py` 和 `engine/understanding/gates.json`。有顯示卡一句約 8 秒，只有 CPU 一句約半分鐘。這台不能錄就用 `--list` 輸出稿子，到能錄的機器用 `--lines` 錄，再把 `work/<代號>/voice/` 搬回來。沒有真人聽過，就要寫明聽感未驗。
 
