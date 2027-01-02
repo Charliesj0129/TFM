@@ -51,7 +51,7 @@ if __name__=='__main__':
         subprocess.run(['node',sh,str(T),str(p[0]),str(p[1]),str(O/f'{j:02d}.part.mp4'),str(w),str(a.fps)],stdout=L,stderr=L,check=True);os.replace(O/f'{j:02d}.part.mp4',O/f'{j:02d}.mp4');print(j,p[2],p[3],flush=True)
     L=lambda j:d['beats'][P[j][1]-1]['t']-d['beats'][P[j][0]]['t'];todo=a.only or sorted(range(len(P)),key=L,reverse=True)
     with ThreadPoolExecutor(a.jobs) as x:list(x.map(go,todo))
-    if a.only:sys.exit()
+    if not all((O/f'{j:02d}.mp4').exists() for j in range(len(P))):sys.exit()
     (O/'list.txt').write_text(''.join(f"file '{j:02d}.mp4'\n" for j in range(len(P))))
     m=';FFMETADATA1\n'+f"title={d['title']}\n";rows=[]
     for c,n in zip(d['chapters'],d['chapters'][1:]+[None]):
