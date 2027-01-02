@@ -77,6 +77,21 @@ class LectureTest(unittest.TestCase):
             self.assertTrue(info["title"])
             self.assertLessEqual(set(info.get("names", {})), set(self.F[lid]))
 
+    def test_pace_fills_the_length_with_thinking_time(self):
+        """放慢和加長停頓以後，全長要準，換氣的停頓不能跟著拉長。"""
+        from lecture_film import timeline
+
+        def film(minutes):
+            beats = [{"kind": "say", "say": "一句沒有錄過的話" * 2, "gap": g} for g in (0.2, 0.6, 2.5) * 20]
+            return timeline({"beats": beats, "pace": {"speed": 0.9, "minutes": minutes}}, Path("沒有這個資料夾"), True)
+
+        d = film(6)
+        self.assertAlmostEqual(d["total"], 360, delta=0.2)
+        self.assertEqual({b["gap"] for b in d["beats"][::3]}, {0.2})
+        self.assertGreater(d["beats"][1]["gap"], 0.6)
+        with self.assertRaises(SystemExit):
+            film(60)
+
 
 if __name__ == "__main__":
     unittest.main()

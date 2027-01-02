@@ -2,6 +2,10 @@
  "title": "一個電壓，怎麼控制另一邊的電流",
  "mode": "lecture",
  "subject": "半導體元件物理，MOS 結構和 MOSFET",
+ "pace": {
+  "speed": 0.9,
+  "minutes": 105
+ },
  "names": {
   "a1": "這張圖",
   "a2": "取對數的那張圖",

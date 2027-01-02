@@ -21,7 +21,7 @@ const [src, a, z, out, wav, fps] = process.argv.slice(2), FPS = +fps || 20;
     }
     await b.close(); return;
   }
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'animation', '-crf', '24', '-g', String(FPS * 10), '-pix_fmt', 'yuv420p', '-threads', '1', '-c:a', 'aac', '-b:a', '80k', '-movflags', '+faststart', '-shortest', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'animation', '-crf', '24', '-g', String(FPS * 10), '-pix_fmt', 'yuv420p', '-threads', '1', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', '-shortest', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const push = (f) => new Promise((r) => (ff.stdin.write(f) ? r() : ff.stdin.once('drain', r)));
   const t0 = B[+a].t; let n = 0, shots = 0;
   for (let i = +a; i < +z; i++) {
