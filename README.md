@@ -14,6 +14,10 @@
 
 按「看依據」查這一步的原文位置和已出現的符號。提問時拿紙試，不限時。可以逐級看提示，或只重看一段。若要做隔天題，第一次請從開頭上完，隔天在同一裝置、同一瀏覽器開啟同一檔案。首次作答方式只留在本機，自願下載才有複核檔案。瀏覽器限制本機儲存時不保證能保留進度。
 
+## 要把整個範圍講完時
+
+講演模式從一個起點一路推到底，同一份稿子出講義，也出會跟著旁白畫圖的影片。範例是[一個電壓，怎麼控制另一邊的電流](site/gate-line/index.html)，寫法、畫法和指令都在[講演模式](docs/lecture.md)。影片在本機或雲端合成，成品不進 git。
+
 ## 下次只要給教材
 
 在本專案用 Codex 的 `$make-lesson` 或 Claude Code 的 `/make-lesson`，附上材料和你真正在意的問題。例如
@@ -74,6 +78,6 @@ done
 |---|---|
 | 取捨與驗收 | [設計原則](docs/design-principles.md) · [主要目標與人工複核](docs/project-goals.md) |
 | 名師怎麼教，能推論到哪裡 | [21 位教師與教育研究](docs/research/2026-12-29-teachers.md) · [試作計畫](docs/research/2026-12-29-understanding-plan.md) · [實測結果與限制](docs/research/2026-12-30-understanding-results.md) |
-| 備課與製作 | [教學做法](docs/teaching.md) · [各類來源](docs/sources.md) · [課稿格式](docs/format.md) · [聲音與留白](docs/voice.md) |
+| 備課與製作 | [教學做法](docs/teaching.md) · [各類來源](docs/sources.md) · [課稿格式](docs/format.md) · [聲音與留白](docs/voice.md) · [講演模式](docs/lecture.md) |
 
 程式碼採 [MIT](LICENSE)。舊圖文頁含 [KaTeX](https://katex.org)（MIT）。隨課字型子集附 [Iansui](site/nearest-point/fonts/iansui-OFL.txt) 和 [Chiron GoRound TC](site/nearest-point/fonts/chiron-OFL.txt) 的 OFL 授權。教材、模型與第三方資源各有自己的授權。未取得原作者或使用者授權前請留在本機。

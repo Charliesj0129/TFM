@@ -169,7 +169,11 @@ def main():
         return
     if args.silent or args.fonts:
         cli.error("只有 film.yaml 的課程能指定 --silent 或 --fonts")
-    if (src / "index.html").is_file():
+    if (src / "lesson.json").is_file():
+        import lecture
+
+        lecture.page(lid, None, out / "index.html")
+    elif (src / "index.html").is_file():
         build_page(src, out)
     elif (src / "lesson.yaml").is_file():
         build_legacy(lid, src, out, args.draft)
