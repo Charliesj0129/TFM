@@ -32,7 +32,9 @@
 - 圖跟著旁白一筆一筆畫出來，不一次全亮。鏡頭只放大正在講的那一塊，沒講到的先不出現。
 - 左邊是圖，右邊是板書。剛寫下或剛提到的式子是亮的，舊的變淡，太久沒用就收掉。
 - 字幕一次一句。一句話講到圖上某一點，用紅圈點一下。
-- 寫完一條式子先停一下，讓人看完再往下。沒有配樂和音效。
+- 旁白照[聲音規格](voice.md)，聲線固定，不另選。符號念它的意思，不照字母念：畫面寫 $V_{th}$，旁白說臨界電壓。對照表在 `read.json`。
+- 語速和全長寫在 `lesson.json` 的 `pace`。`speed` 是語速，0.9 就是放慢一成，音高不變。`minutes` 是全長，多出來的時間都給停頓：一句講完、一段講完、問完問題、式子寫完之後，讓人有時間想。句子中間換氣的停頓不跟著拉長。配不起來會報錯，不會硬塞。
+- 留白照同一份規格：一句 0.6 秒，換一步 1 秒，問句 1.25 秒，寫完一條式子至少 1.6 秒。影片不能停著等，考題後面留 2.5 秒。沒有配樂和音效。
 - 影片裡沒有圖號。指到圖的時候念它的名字，名字寫在 `lesson.json` 的 `names`。
 
 ## 稿子的記號
@@ -54,21 +56,24 @@
 
 ```bash
 npm install --no-save --no-package-lock mathjax-full playwright@1.66.1
-python3 -m pip install -r requirements-lecture.txt
+python3 -m pip install -r requirements.txt
 python3 tools/lecture.py check gate-line        # 寫法、編號、分鏡有沒有錯
 python3 lessons/gate-line/verify.py             # 另外用數值算一遍物理
 python3 tools/lecture.py page gate-line         # 講義 → site/gate-line/
 python3 tools/lecture.py film gate-line         # 分鏡 → work/gate-line/film.json
-python3 tools/lecture_voice.py gate-line --list # 先看每一句怎麼念，多音字在這裡抓
-python3 tools/lecture_voice.py gate-line        # 錄旁白，改一句只重錄一句
+bash tools/setup_voice.sh                       # 第一次錄音前，取定版聲線用的模型
+python3 tools/lecture_voice.py gate-line --list # 先看每一句怎麼念，不順就改 read.json
+python3 tools/lecture_voice.py gate-line        # 錄旁白，每句過錄音關卡，改一句只重錄一句
 python3 tools/lecture_film.py gate-line --stills 30,120   # 抽幾格看畫面
 python3 tools/lecture_film.py gate-line         # 影片 → work/gate-line/out/full.mp4
 ```
 
 考題、作業和課本習題不進 git。放在 `work/` 裡，用 `--extra work/…/exam.txt` 接上，講義和影片都吃得到。
 
-聲音用 [MeloTTS](https://github.com/myshell-ai/MeloTTS) 中英混合模型（MIT），sherpa-onnx 轉好的 `vits-melo-tts-zh_en` 放在 `models/`，從 sherpa-onnx 在 GitHub 的語音模型發行頁下載。量化過的模型第一次用會自動還原成浮點數，速度快四到五倍。念不出來的記號會報錯，請在 `tools/lecture_say.py` 加一條念法。音質比理解模式的說書人聲線普通，有顯示卡時可以改錄那一種，檔名照 `lecture_voice.py` 的規則放回去就接得上。
+旁白的唸法寫在 `lessons/<代號>/read.json`：`symbols` 是單一符號的名字，`phrases` 是整條數學的念法，`lines` 是整句改寫，左邊填自動念法，`sounds` 把模型念不準的字換成同音字，例如矽念成細，字幕照原字。錄完要數一遍常用字被聽錯的比例：平均分數過關，同一個字還是可能三成念錯。沒寫到的符號會報錯，對不上的改寫也會報錯。接 `--extra` 的私人稿子時，同名的 `.read.json` 會一起讀。
+
+錄音、音量和四道錄音關卡都沿用 `tools/film_voice.py` 和 `engine/understanding/gates.json`。有顯示卡一句約 8 秒，只有 CPU 一句約半分鐘。這台不能錄就用 `--list` 輸出稿子，到能錄的機器用 `--lines` 錄，再把 `work/<代號>/voice/` 搬回來。沒有真人聽過，就要寫明聽感未驗。
 
 字型是 Noto Sans TC，合成影片時從 Google Fonts 取。沒有網路就先在系統裝好，缺的話會換成別的字。
 
-換一個科目：新增 `lessons/<代號>/`，寫 `lesson.json`、`text/`、`figures/`、`verify.py`，引擎不用動。
+換一個科目：新增 `lessons/<代號>/`，寫 `lesson.json`、`read.json`、`text/`、`figures/`、`verify.py`，引擎不用動。

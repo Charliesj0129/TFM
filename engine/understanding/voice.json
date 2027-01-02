@@ -11,12 +11,13 @@
   },
   "language": "Chinese",
   "reference": "storyteller.wav",
-  "reference_text": "先看那个点。我们把它往右挪一点。如果只能沿着这条线走，你会停在哪里？剩下的那一小段，刚好跟路垂直。",
-  "reference_sha256": "15bf9a1b40005bf5eb4854d915df05c90558b08ac97f660a3519e03f3d02e9b5",
+  "reference_text": "来，我们先看这条线。你有没有发现，它一直在悄悄靠近那个点？嗯，再等一下。到这里，刚刚好。其实啊，答案早就藏在图里了。",
+  "reference_sha256": "4f15b61d831ebd70696053c5a5d4dcd76ba1f0a51b246188454c8e3a53ada990",
   "seed": 1,
   "converter": "tw2s",
   "filter": "loudnorm=I=-18:TP=-2:LRA=7",
   "sample_rate": 24000,
   "bitrate": "64k",
-  "version": 2
+  "version": 3,
+  "name": "說書人・更亮"
 }

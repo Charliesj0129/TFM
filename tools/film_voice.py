@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import sherpa_onnx as so
+from gates import GATES, failures
 from opencc import OpenCC
 from pypinyin import lazy_pinyin
 from understanding import PROFILE, ROOT, checked, clip_id, lines, speech
@@ -24,7 +25,6 @@ CONFIG = json.loads(PROFILE.read_text("utf8"))
 MODELS = Path(os.environ.get("SF_MODELS", ROOT / "models"))
 CACHE = ROOT / "work" / "voice"
 REFERENCE = PROFILE.with_name(CONFIG["reference"])
-PASS = 0.93
 SAMPLES = [
     "先看那個點。我們把它往右挪一點。",
     "如果只能沿著這條線走，你會停在哪裡？",
@@ -168,20 +168,42 @@ def decode(file, rate=16000):
     return np.frombuffer(data, dtype=np.float32)
 
 
+def sounds(s):
+    return lazy_pinyin(re.sub(r"[^\u4e00-\u9fff]", "", s))
+
+
 def audit(asr, text, wav):
     stream = asr.create_stream()
     stream.accept_waveform(16000, wav)
     asr.decode_stream(stream)
-    transcript = stream.result.text
-
-    def sounds(s):
-        return lazy_pinyin(re.sub(r"[^\u4e00-\u9fff]", "", s))
-
+    heard = stream.result.text
     expected = sounds(text)
-    score = (
-        SequenceMatcher(None, expected, sounds(transcript)).ratio() if expected else 0
-    )
-    return score, transcript
+    score = SequenceMatcher(None, expected, sounds(heard)).ratio() if expected else 0
+    return score, heard
+
+
+def numerals(text, heard):
+    """數字、正負與分母唸對的比例。整句九成相符，也可能剛好錯在數字上。"""
+    chars = re.sub(r"[^\u4e00-\u9fff]", "", text)
+    match = SequenceMatcher(None, sounds(text), sounds(heard), autojunk=False)
+    right = {
+        i for a, _, size in match.get_matching_blocks() for i in range(a, a + size)
+    }
+    marks = [i for i, c in enumerate(chars) if c in "零一二两三四五六七八九十百千万点负"]
+    return sum(i in right for i in marks) / len(marks) if marks else 1.0
+
+
+def speaker(tts, path):
+    """聲紋向量。只用來攔住明顯跑掉的一句，沒有校準成辨識真人的工具。"""
+    if hasattr(tts, "runtime"):
+        vector = tts.runtime.extract_voice_ref(decode(path, 24000)).ref_spk_emb
+    else:
+        prompt = tts.model.create_voice_clone_prompt(
+            ref_audio=(decode(path, 24000), 24000), x_vector_only_mode=True
+        )
+        vector = prompt[0].ref_spk_embedding.float().cpu().numpy()
+    vector = np.asarray(vector, dtype=np.float32).ravel()
+    return vector / np.linalg.norm(vector)
 
 
 def audition():
@@ -193,7 +215,7 @@ def audition():
     tts, asr = model("design"), recognizer()
     # 描述另存一檔。加候選不會改變錄音代號，也就不必重錄。
     designs = json.loads(PROFILE.with_name("voice-designs.json").read_text("utf8"))
-    for name, instruct in designs.items():
+    for name, instruct in designs["designs"].items():
         for seed in (1, 2):
             path = folder / f"{name}-{seed}.wav"
             if not path.exists():
@@ -210,12 +232,13 @@ def audition():
             )
 
 
-def adopt(path):
+def adopt(path, text):
     """換全站聲線。參考音一換，錄音代號全變，舊錄音不會混進新課。"""
     import soundfile as sf
 
     audio, rate = sf.read(path)
     sf.write(REFERENCE, audio, rate, subtype="PCM_16")
+    CONFIG["reference_text"] = text
     CONFIG["reference_sha256"] = sha256(REFERENCE.read_bytes()).hexdigest()
     PROFILE.write_text(json.dumps(CONFIG, ensure_ascii=False, indent=2) + "\n", "utf8")
     print(f"參考音改為 {path}。接著要重錄每一堂課。")
@@ -247,18 +270,18 @@ TOOLS = {}
 
 
 def take(job):
-    """錄一句並聽寫。沒過就換亂數，最多三次，留下最像原稿的一次。"""
+    """錄一句就驗一句。沒過就換亂數，仍不過則留下問題最少的一次，列為必聽。"""
     folder, code, text = job
     path, result = folder / f"{code}.mp3", folder / f"{code}.json"
-    best = None
-    if path.exists():
-        seeds = [None]
-    else:
-        seeds = range(CONFIG["seed"], CONFIG["seed"] + 3)
-        TOOLS.setdefault("tts", None)
-        TOOLS["tts"] = TOOLS["tts"] or model("clone")
-    TOOLS["asr"] = TOOLS.get("asr") or recognizer()
+    if not TOOLS:
+        TOOLS.update(tts=model("clone"), asr=recognizer())
+        TOOLS["voice"] = speaker(TOOLS["tts"], REFERENCE)
     folder.mkdir(parents=True, exist_ok=True)
+    old = result.with_suffix(".old")
+    known = json.loads(old.read_text("utf8")) if old.exists() else {}
+    first = CONFIG["seed"]
+    seeds = [None] if path.exists() else range(first, first + GATES["voice"]["takes"])
+    best = None
     for seed in seeds:
         trial = path if seed is None else folder / f"{code}.{seed}.tmp"
         if seed is not None:
@@ -266,30 +289,32 @@ def take(job):
         wav = decode(trial)
         score, heard = audit(TOOLS["asr"], text, wav)
         f0 = pitch(wav)
+        seconds = len(wav) / 16000
         data = {
             "clip": code,
             "sha256": sha256(trial.read_bytes()).hexdigest(),
-            "seconds": len(wav) / 16000,
-            "score": score,
-            "pitch": float(np.median(f0)) if f0.size else None,
-            "seed": seed,
+            "seconds": round(seconds, 2),
+            "score": round(score, 3),
+            "numerals": round(numerals(text, heard), 3),
+            "speaker": round(float(speaker(TOOLS["tts"], trial) @ TOOLS["voice"]), 4),
+            "pitch": round(float(np.median(f0)), 1) if f0.size else 0,
+            "runaway": seconds >= limit(text) / 12.5 - 0.5,
+            "seed": known.get("seed") if seed is None else seed,
             "expected": text,
             "heard": heard,
         }
-        # 一直沒收尾的錄音可能唸對了字，後面卻拖著雜音。
-        if data["seconds"] >= limit(text) / 12.5 - 0.5:
-            data["score"] = 0
-        if best is None or data["score"] > best[0]["score"]:
-            best = (data, trial)
-        if data["score"] >= PASS:
+        rank = (-len(failures(data)), data["score"])
+        if best is None or rank > best[0]:
+            best = (rank, data, trial)
+        if not failures(data):
             break
-    data, trial = best
+    _, data, trial = best
     if trial != path:
         trial.replace(path)
         for extra in folder.glob(f"{code}.*.tmp"):
             extra.unlink()
     result.write_text(json.dumps(data, ensure_ascii=False), "utf8")
-    return f"{folder.name} {code} {data['seconds']:.1f}s {data['score']:.3f}"
+    return f"{folder.name} {code} {data['seconds']}s {failures(data) or '通過'}"
 
 
 def record(jobs, workers):
@@ -329,28 +354,28 @@ def render(lessons, workers, recheck=False):
             if path.exists() and result.exists():
                 known = json.loads(result.read_text("utf8")).get("sha256")
                 if recheck or known != sha256(path.read_bytes()).hexdigest():
-                    result.unlink()
+                    # 留著檔案供查亂數，改名後會重驗。
+                    result.replace(result.with_suffix(".old"))
     record(
         [(CACHE / lid, code, t) for lid in plan for code, t in plan[lid].items()],
         workers,
     )
-    voice = float(np.median(pitch(decode(REFERENCE))))
     for lid, jobs in plan.items():
         folder = CACHE / lid
         report = [json.loads((folder / f"{c}.json").read_text("utf8")) for c in jobs]
-        (folder / "report.json").write_text(
-            json.dumps(report, ensure_ascii=False, indent=2), "utf8"
+        # 這份隨課程進版本庫。沒有模型的人也能核對錄音與門檻。
+        manifest = {
+            "reference_sha256": CONFIG["reference_sha256"],
+            "reference_pitch": round(float(np.median(pitch(decode(REFERENCE)))), 1),
+            "clips": report,
+        }
+        (ROOT / "lessons" / lid / "voice-report.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", "utf8"
         )
-        flagged = [r["clip"] for r in report if r["score"] < PASS]
-        steady = np.mean([abs((r["pitch"] or 0) / voice - 1) <= 0.15 for r in report])
-        print(
-            f"{lid}｜{len(jobs)} 個片段，{sum(r['seconds'] for r in report):.1f} 秒，"
-            f"平均拼音相符 {np.mean([r['score'] for r in report]):.3f}，"
-            f"須複聽 {len(flagged)} 句，音高在參考音 ±15% 內 {steady:.0%}。"
-            f"明細只留在 work/voice/{lid}/report.json。"
-        )
-        if flagged:
-            print("請複聽", *flagged)
+        print(f"{lid}｜{len(report)} 段，{sum(r['seconds'] for r in report):.1f} 秒")
+        for r in report:
+            if failures(r):
+                print("  必聽", r["clip"], failures(r), r["expected"], "｜", r["heard"])
 
 
 if __name__ == "__main__":
@@ -361,6 +386,7 @@ if __name__ == "__main__":
         "--audition", action="store_true", help="依 voice-designs.json 的描述設計候選聲線"
     )
     examples.add_argument("--adopt", type=Path, help="把選中的候選設為全站參考音")
+    parser.add_argument("--text", help="配合 --adopt，參考音的簡體逐字稿")
     examples.add_argument("--sample", type=Path, help="用選定聲線輸出三句試聽 MP3")
     parser.add_argument("--recheck", action="store_true", help="已有的音檔再聽寫一次")
     parser.add_argument(
@@ -372,7 +398,9 @@ if __name__ == "__main__":
     if args.sample:
         sample(args.sample)
     elif args.adopt:
-        adopt(args.adopt)
+        if not args.text:
+            parser.error("--adopt 要附 --text，寫參考音唸的簡體逐字稿")
+        adopt(args.adopt, args.text)
     elif args.audition:
         audition()
     elif args.lessons:

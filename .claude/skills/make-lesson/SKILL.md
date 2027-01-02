@@ -24,6 +24,8 @@ description: 在 TFM 把理工講義、筆記、投影片、習題或研究論�
 
 ## 製作、試上、交付
 
-用 `python3 tools/produce.py <代號> --voice --fonts --output work/exports/<新檔名>.html`。缺環境按 `README.md` 準備。明確要無聲或無法取得語音模型時用 `--silent`，說明未錄。可用系統字型時省略 `--fonts`。輸出已有同名檔就另選版本。不要手改 `site/`。
+站別、數字門檻與簽核項目見 `docs/pipeline.md`。聲線固定，不另選。
+
+用 `python3 tools/produce.py <代號> --voice --jobs 2 --fonts --output work/exports/<新檔名>.html`。缺環境按 `README.md` 準備。明確要無聲或無法取得語音模型時用 `--silent`，說明未錄。可用系統字型時省略 `--fonts`。輸出已有同名檔就另選版本。不要手改 `site/`。
 
 依 `.claude/skills/review-lesson/SKILL.md` 複核，沿用本次已完成的測試。親看截圖，修正後重跑。交付能直接開啟的檔案、教學取捨、來源範圍、數值檢查、旁白和未驗項目。沒有隔天真人紀錄就說量不到。未經授權不公開。

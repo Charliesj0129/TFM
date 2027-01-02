@@ -14,7 +14,7 @@
 >
 > 剩下的那一小段，剛好跟路垂直。
 
-- **聲音**　一位說書人。女聲，自然的中音偏低，清澈、咬字靈活、沉著、有厚度，像坐在旁邊講一個有懸念的故事。起伏留給提問和揭曉，不要刻意壓低、氣聲、提高音量宣布答案。使用者指定的四位聲優只用來定方向，不放她們的錄音，不宣稱像誰，也不模仿任何老師。
+- **聲音**　定版聲線是「說書人・更亮」。女聲，中音，圓潤明亮，外圍一層薄薄的空氣感。起音輕，字頭清楚。陳述句尾細細收住，提問輕輕揚起，揭曉時明亮地落定。不要播音腔、娃娃音、持續耳語，不要提高音量宣布答案，也不模仿任何老師。
 - **視線**　先讓聽者知道要看哪一筆，再說這一筆改變什麼。指圖要有位置及物件名稱，避免只說「這個」。別從畫面開頭逐字報讀一長串式子。
 - **重音**　用句序讓關鍵動作落在句尾。一口氣講一個推理動作。兩個「所以」連在一起，就檢查有沒有少一步。
 - **語氣**　用「我們試一個數」「你覺得哪一段會變？」給同伴一個可做的事。刪掉「各位同學請注意」「顯然」「這很簡單」「你答對了」。不要代替學生假裝猜錯或鼓掌。
@@ -56,21 +56,36 @@
 
 ## 本機合成與複聽
 
-先完成 [README 的環境設定](../README.md)。只有第一次取模型、字型和安裝依賴需要網路，合成與聽寫都在本機。聲音來自 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)，由 [faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts) 執行。有 CUDA 走 Torch 圖，沒有就走 GGML，指令相同。模型放 `models/` 或 `SF_MODELS` 指定目錄。
+先完成 [README 的環境設定](../README.md)。只有第一次取模型、字型和安裝依賴需要網路，合成與聽寫都在本機。聲音來自 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 的 1.7B 模型，由 [faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts) 執行。有 CUDA 走 Torch 圖，沒有就走 GGML，指令相同。CUDA 路徑還沒實測。
+
+### 定錨
+
+聲線已定版，全站只有一個。錨是一段錄音，不是一段描述，因為同一段描述每次會造出不同的人。
+
+| 錨 | 檔案 |
+|---|---|
+| 參考音，每一句都從它複製 | [storyteller.wav](../engine/understanding/storyteller.wav) |
+| 參考音的指紋、文字、模型、亂數與轉檔條件 | [voice.json](../engine/understanding/voice.json) |
+| 每一句的門檻 | [gates.json](../engine/understanding/gates.json) |
+| 這個聲音怎麼混出來的 | [voice-designs.json](../engine/understanding/voice-designs.json)、[試作紀錄](research/2026-12-30-storyteller-voice-results.md) |
+
+參考音全程由合成而來，沒有真人錄音。使用者指定的聲優只用來定方向，不宣稱像誰。要換參考音，只能放自己有權使用的聲音。
+
+### 錄音
 
 ```bash
 bash tools/setup_voice.sh
-python3 tools/film_voice.py --audition
-python3 tools/film_voice.py --adopt work/voice/audition/懸念-2.wav
 python3 tools/film_voice.py nearest-point sky-ring first-bad --jobs 2
-python3 tools/produce.py nearest-point --voice --fonts
+python3 tools/gates.py nearest-point
 ```
 
-1. **設計**　`--audition` 讀 [voice-designs.json](../engine/understanding/voice-designs.json) 的文字描述，用 VoiceDesign 各造兩個候選。描述寫聽感，不寫真人姓名。數字只排除壞掉的，由人耳挑。
-2. **定聲**　`--adopt` 把選中的一段設成 [storyteller.wav](../engine/understanding/storyteller.wav)，全站都從它複製，每一句才會像同一個人。這段參考音也是合成的。只放自己有權使用的聲音，不要換成真人錄音。換了參考音，三堂課都要重錄。
-3. **合成**　Base 模型照參考音逐句唸。OpenCC `tw2s` 只轉語音輸入，保留畫面繁體。FFmpeg 單次 `loudnorm=I=-18:TP=-2:LRA=7`，單聲道、24 kHz、MP3 64 kb/s。設定檔、參考音與唸法決定音檔代號，改停頓免重錄。
-4. **聽寫**　SenseVoice 逐段聽寫，比對無聲調拼音。低於 0.93 或沒有好好收尾就換亂數重錄，最多三次，仍不過就列為必聽。`work/voice/<課程>/report.json` 留下預期、聽寫、秒數、音高、亂數與檔案指紋。`--recheck` 可全驗。
-5. **人工複聽**　至少聽開頭、最長一句、帶負號或數量級的推導、每個低分片段和收尾。聲調、台灣口音、單位和疲勞感要另外聽。未聽過就明列未驗。拼音相符也可能把「跟」辨成「根」。涉及數量級或正負號的疑義先改稿，無法排除就交付無聲版。
-6. **播放**　先測全程無聲，再試開啟、暫停、換速、重看、提問中開關、缺檔。錄音不齊時整堂先建無聲版。執行中若檔案無法播放，頁面會說明並切回無聲。`--silent` 可明確輸出不含錄音的單檔。
+1. **合成**　逐句照參考音唸。OpenCC `tw2s` 只轉語音輸入，保留畫面繁體。FFmpeg 單次 `loudnorm=I=-18:TP=-2:LRA=7`，單聲道、24 kHz、MP3 64 kb/s。設定檔、參考音與唸法決定音檔代號，改停頓免重錄。
+2. **驗收**　每錄一句就過咬字、數字、聲紋、收尾四關，最多錄三次。門檻與理由見[流水線](pipeline.md)。`--recheck` 可全部重驗。
+3. **人工複聽**　至少聽開頭、最長一句、帶負號或數量級的推導、每個必聽句和收尾。聲調、台灣口音、單位和疲勞感要另外聽。未聽過就明列未驗。涉及數量級或正負號的疑義先改稿，無法排除就交付無聲版。聽完用 `gates.py --sign 聽感` 簽核。
+4. **播放**　先測全程無聲，再試開啟、暫停、換速、重看、提問中開關、缺檔。錄音不齊時整堂先建無聲版。執行中若檔案無法播放，頁面會說明並切回無聲。
 
-沒有 GPU 也能錄，但慢。4 核雲端機上，一句短句約 40 秒。中途停掉再跑，會接著錄沒完成的句子。公開前核對授權，附上已驗和未驗項目。
+沒有 GPU 也能錄，但慢。4 核雲端機兩個程序並行，平均一句約半分鐘，每個程序約用 5 GB 記憶體。中途停掉再跑，會接著錄。
+
+### 換聲線
+
+沒有使用者明確要求就不要換。要換時先用 `--audition` 依描述造候選，由人耳挑，再用 `--adopt <檔案> --text "參考音的簡體逐字稿"` 定錨，重錄每一堂課。

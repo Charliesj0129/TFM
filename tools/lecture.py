@@ -140,8 +140,15 @@ def chunks(p):
         res.append(y+('</b>' if op else ''))
     return [x for x in res if re.sub(MARK+'|<[^>]+>','',x).strip()]
 
+# 留白照 docs/voice.md：一句 0.6 秒，換一步 1 秒，問句 1.25 秒。影片不能停著等，考題後面留 2.5 秒，和試聽檔一樣。
+PAUSE=dict(breath=.2,say=.6,turn=1.,ask=1.25,think=2.5)
 def film(lid,extra,out):
-    from lecture_say import say
+    from lecture_say import load,say
+    rd=load(ROOT/'lessons'/lid/'read.json');rd['hit']=set()
+    for e in extra or []:
+        p=Path(e).with_suffix('.read.json')
+        if p.exists():
+            for k,v in load(p).items():rd[k].update(v)
     F=figures(lid);t=source(lid,extra);bad=check(t,F)
     if bad:raise SystemExit('\n'.join(bad))
     figs,eqs,fno,eno=numbers(t);ms=[];idx={};intro=json.loads((ROOT/'lessons'/lid/'lesson.json').read_text('utf8'))
@@ -174,12 +181,14 @@ def film(lid,extra,out):
     def add(kind,x='',gap=.3,**k):
         y,c=cue(x);y=plain(y);b=dict(kind=kind,sec=sec,cue=c,gap=gap,**k)
         if y:
-            b['cap']=show(y);b['say']=say(y,eno,fno)
+            b['cap']=show(y);b['say']=say(y,eno,fno,rd)
             b['ref']=[r for r in re.findall(r'(?<!@)\{(\w+)\}',re.sub(r'\$.+?\$','',y)) if r in eno]
         beats.append(b)
-    def para(x,kind='say',end=.75):
+    def para(x,kind='say',end=PAUSE['turn']):
         cs=chunks(x)
-        for i,c in enumerate(cs):add(kind,c,end if i==len(cs)-1 else(.45 if re.search('[。？！；](</b>)?$',c) else .16))
+        for i,c in enumerate(cs):
+            ask=re.search('？(</b>)?$',c);stop=re.search('[。！；](</b>)?$',c)
+            add(kind,c,PAUSE['ask'] if ask else end if i==len(cs)-1 else PAUSE['say'] if stop else PAUSE['breath'])
     tok=re.compile(r'<h1>.*?</h1>|<h2><span>(?P<h>.*?)</span>(?P<hh>.*?)</h2>|<h3>(?P<h3>.*?)</h3>|<p class="lead">.*?</p>|<p class="n">.*?</p>|<p class="q">(?P<q>.*?)</p>|<p class="a">(?P<a>.*?)</p>|<p>(?P<p>.*?)</p>|^(?P<pre>(?:@\{[^}]*\})*)%% ?(?P<x>[^\n]*)$|\$\$(?:\[(?P<k>\w+)\])?(?P<e>.+?)\$\$|\[\[.*?\]\]',re.S|re.M)
     t=t.split('<footer>')[0]
     sec='開場';chap.append([0,'開場',intro['title']]);add('title',intro['title']+'。',1.2)
@@ -188,10 +197,10 @@ def film(lid,extra,out):
         if g['h']:
             sec=g['h'];chap.append([len(beats),sec,g['hh']]);add('head',(sec+'，' if sec!='考卷' else '')+g['hh']+('' if g['hh'][-1] in'。？' else '。'),.9,title=g['hh'])
         elif g['h3']:chap.append([len(beats),'',g['h3']]);add('head',g['h3']+'。',.7,title=g['h3'])
-        elif g['q']:add('q',g['q'],.9)
+        elif g['q']:add('q',g['q'],PAUSE['think'])
         elif g['a']:
             y=g['a'];k=len(beats);cs=chunks(re.sub(r'（圖[^）]*）','',y))
-            for i,c in enumerate(cs):add('a',c,.9 if i==len(cs)-1 else .3,part=i)
+            for i,c in enumerate(cs):add('a',c,PAUSE['turn'] if i==len(cs)-1 else PAUSE['say'],part=i)
             for b in beats[k:]:b['full']=[show(plain(re.sub(MARK,'',c))) for c in cs]
         elif g['p']:para(g['p'])
         elif g['x']:para((g['pre'] or'')+g['x'])
@@ -206,7 +215,9 @@ def film(lid,extra,out):
     used={c['k'] for b in beats for c in b['cue']}
     d=dict(id=lid,title=intro['title'],chapters=chap,beats=beats,eq=eq,figs={k:v for k,v in F.items() if k in used})
     out=Path(out or ROOT/'work'/lid/'film.json');out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(d,ensure_ascii=False),'utf8')
-    n=sum(len(re.findall('[一-鿿A-Za-z]',b.get('say',''))) for b in beats);print(f'{out}　{len(beats)} 格　旁白 {n} 字　沒用到的圖 {sorted(set(figs)-used)}')
+    n=sum(len(re.findall('[一-鿿A-Za-z]',b.get('say',''))) for b in beats);un=[k for k in rd['lines'] if k not in rd['hit']]
+    if un:raise SystemExit('read.json 有對不上的整句改寫：\n'+'\n'.join(un))
+    print(f'{out}　{len(beats)} 格　旁白 {n} 字　沒用到的圖 {sorted(set(figs)-used)}')
 
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('do',choices=['page','check','film']);a.add_argument('id');a.add_argument('--extra',action='append');a.add_argument('--out');a=a.parse_args()

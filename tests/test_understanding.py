@@ -11,6 +11,7 @@ from unittest.mock import patch
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import gates
 import new_lesson
 from ingest import ingest
 from transfer import summarize
@@ -157,6 +158,78 @@ class CurriculumTest(unittest.TestCase):
         profile = json.loads(PROFILE.read_text("utf8"))
         reference = PROFILE.with_name(profile["reference"]).read_bytes()
         self.assertEqual(hashlib.sha256(reference).hexdigest(), profile["reference_sha256"])
+
+
+class GatesTest(unittest.TestCase):
+    """旁白關卡要真的攔得住。每次只弄壞一件事。"""
+
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.folder = Path(self.temp.name)
+        self.profile = json.loads(PROFILE.read_text("utf8"))
+        self.data = {"chapters": [{"steps": [{"say": f"第{c}句。"} for c in "甲乙"]}]}
+        self.report = {
+            "reference_sha256": self.profile["reference_sha256"],
+            "reference_pitch": 200,
+            "clips": [],
+        }
+        for step in lines(self.data):
+            code = clip_id(step, self.profile)
+            (self.folder / f"{code}.mp3").write_bytes(code.encode())
+            self.report["clips"].append(
+                {
+                    "clip": code,
+                    "sha256": hashlib.sha256(code.encode()).hexdigest(),
+                    "seconds": 1,
+                    "score": 1,
+                    "numerals": 1,
+                    "speaker": 0.99,
+                    "pitch": 200,
+                    "runaway": False,
+                    "expected": "",
+                    "heard": "",
+                }
+            )
+
+    def problems(self):
+        return gates.voice(self.data, self.report, self.folder, self.profile)[1]
+
+    def test_good(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_each_clip_gate(self):
+        for key, value, name in (
+            ("score", 0.9, "咬字"),
+            ("numerals", 0.9, "數字"),
+            ("speaker", 0.97, "聲紋"),
+            ("runaway", True, "收尾"),
+        ):
+            clip = self.report["clips"][0]
+            with patch.dict(clip, {key: value}):
+                self.assertIn(name, "".join(self.problems()))
+
+    def test_swapped_files_and_voice(self):
+        with patch.dict(self.report, reference_sha256="別的聲音"):
+            self.assertIn("定版聲線", "".join(self.problems()))
+        with patch.dict(self.report["clips"][0], pitch=300):
+            self.assertIn("音高", "".join(self.problems()))
+        next(self.folder.glob("*.mp3")).write_bytes(b"changed")
+        self.assertIn("和報告不同", "".join(self.problems()))
+        self.data["chapters"][0]["steps"].append({"say": "新的一句。"})
+        self.assertIn("對不上", "".join(self.problems()))
+
+    def test_signature_expires(self):
+        lesson = self.folder / "lessons/demo"
+        lesson.mkdir(parents=True)
+        (lesson / "film.yaml").write_text("a", "utf8")
+        with patch.object(gates, "ROOT", self.folder):
+            with self.assertRaises(ValueError):
+                gates.sign("demo", "聽感", "某人", "")
+            gates.sign("demo", "聽感", "某人", "聽完整堂")
+            self.assertNotIn("聽感", gates.unsigned("demo"))
+            (lesson / "film.yaml").write_text("b", "utf8")
+            self.assertIn("聽感", gates.unsigned("demo"))
 
 
 class TransferTest(unittest.TestCase):
