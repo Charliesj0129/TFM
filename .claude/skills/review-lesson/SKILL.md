@@ -25,7 +25,7 @@ python3 tools/transfer.py --lesson <代號>
 ```
 
 - 實際查看手機和桌機截圖，核對數值、標籤、停筆不露答案、提示、重看、直接默寫與結尾。確認 `verify.js` 是獨立途徑，不能單靠測試摘要。另有單檔時跑 `node tools/test_pack.js <檔案>`。引擎或格式有改動時，按 `README.md` 跑所有回歸。
-- 依 `docs/voice.md` 查開聲前零播放、啟用、暫停、倒回、提問等候、變速、關閉與缺檔。查 `work/voice/<代號>/report.json`，缺報告且本機模型可用時用 `python3 tools/film_voice.py <代號> --recheck`。機器回聽和人耳評語分開寫。無法聽時明說。
+- 依 `docs/voice.md` 查開聲前零播放、啟用、暫停、倒回、提問等候、變速、關閉與缺檔。跑 `python3 tools/gates.py <代號>` 看數字關卡與未簽核項目，真的看過才用 `--sign` 簽。缺報告且本機模型可用時用 `python3 tools/film_voice.py <代號> --recheck`。機器回聽和人耳評語分開寫。無法聽時明說。
 - 學習成效只用得到同意的匿名首次紀錄與人工複核。學生沒有交來紙本時不能代填。不要列出姓名、原始紀錄或識別資訊。模擬時鐘只證明功能。量不到要說明缺什麼，不得以零分代入。
 
 ## 交付
