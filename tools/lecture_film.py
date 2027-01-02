@@ -3,22 +3,25 @@
 
 python3 tools/lecture_film.py gate-line --jobs 4          → work/gate-line/out/*.mp4
 python3 tools/lecture_film.py gate-line --stills 30,120   只拍這幾句，用來檢查畫面"""
-import argparse,json,os,re,subprocess,sys,wave
+import argparse,functools,json,os,subprocess,sys,wave
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from lecture_voice import name,SR
+from lecture_voice import CONFIG,code
+SR=CONFIG['sample_rate']
 ROOT=Path(__file__).resolve().parent.parent
+@functools.lru_cache(None)
 def read(f):
-    w=wave.open(str(f));return np.frombuffer(w.readframes(w.getnframes()),dtype='<i2')
+    """旁白 MP3 → 取樣"""
+    return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',str(f),'-f','s16le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,dtype='<i2')
 def timeline(d,V,draft=False):
     """每一句的開始和長度。草稿模式用字數估。"""
     t=0.
     for b in d['beats']:
         pre=.55 if b['kind'] in('title','head') else .0;b['pre']=pre;s=b.get('say')
         if s:
-            f=V/(name(s)+'.wav');n=wave.open(str(f)).getnframes()/SR if f.exists() else None
+            f=V/(code(s)+'.mp3');n=len(read(f))/SR if f.exists() else None
             if n is None:
                 if not draft:raise SystemExit(f'還沒錄：{s}')
                 n=len(s)/4.6
@@ -37,6 +40,7 @@ clock=lambda s:f'{int(s)//3600}:{int(s)//60%60:02d}:{int(s)%60:02d}' if s>=3600 
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('id');a.add_argument('--jobs',type=int,default=os.cpu_count());a.add_argument('--fps',type=int,default=20);a.add_argument('--stills');a.add_argument('--only',type=int,action='append',help='只拍第幾段，從 0 算');a.add_argument('--draft',action='store_true',help='還沒錄的句子先留白');a=a.parse_args()
     W=ROOT/'work'/a.id;V=W/'voice';O=W/'out';O.mkdir(parents=True,exist_ok=True)
+    with ThreadPoolExecutor() as x:list(x.map(read,V.glob('*.mp3')))
     d=timeline(json.loads((W/'film.json').read_text('utf8')),V,bool(a.stills) or a.draft);d['subject']=json.loads((ROOT/'lessons'/a.id/'lesson.json').read_text('utf8')).get('subject','')
     T=W/'timed.json';T.write_text(json.dumps(d,ensure_ascii=False),'utf8');P=parts(d);sh=str(ROOT/'tools'/'shoot_lecture.js')
     if a.stills:

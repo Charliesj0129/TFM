@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import lecture
-from lecture_say import say
+from lecture_say import load, say
 
 LESSONS = [p.parent.name for p in sorted((ROOT / "lessons").glob("*/lesson.json"))]
 
@@ -47,15 +47,24 @@ class LectureTest(unittest.TestCase):
                 with self.subTest(lid=lid, name=name):
                     self.assertTrue(ok)
 
-    def test_every_formula_can_be_read_aloud(self):
-        """每一條行內數學和編號都念得出來，念出來沒有殘留的 LaTeX。"""
+    def test_symbols_are_read_as_words(self):
+        """旁白念意思，不念字母。單獨的 n、p、m 和 A、B、C 是例外。"""
         for lid in LESSONS:
+            names = load(ROOT / "lessons" / lid / "read.json")
             t = re.sub(lecture.MARK, "", self.T[lid])
-            _, eqs, fno, eno = lecture.numbers(t)
+            _, _, fno, eno = lecture.numbers(t)
             t = re.sub(r"\$\$.+?\$\$", "", t, flags=re.S)
             for m in sorted(set(re.findall(r"\$[^$]+\$", t))):
                 with self.subTest(lid=lid, m=m):
-                    self.assertNotRegex(say(m, eno, fno), r"[\\{}$_^]")
+                    heard = say(m, eno, fno, names)
+                    self.assertNotRegex(heard, r"[\\{}$_^]")
+                    self.assertNotRegex(heard, r"[A-Za-z] [A-Za-z]")
+
+    def test_same_name_is_not_said_twice(self):
+        names = {"symbols": {"V_G": "閘極電壓"}, "phrases": {}}
+        self.assertEqual(say("閘極電壓 $V_G$ 變大。", {}, {}, names), "閘極電壓變大。")
+        with self.assertRaises(SystemExit):
+            say("$V_X$ 變大。", {}, {}, names)
 
     def test_page_source_has_no_exam(self):
         """考卷、作業、課本習題只能從 work/ 接上。"""
