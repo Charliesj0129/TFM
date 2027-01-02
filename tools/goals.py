@@ -9,6 +9,15 @@ from understanding import ROOT, checked, lines
 
 lid = sys.argv[1]
 d = ROOT / "lessons" / lid
+if (d / "lesson.json").exists():
+    import runpy
+
+    import lecture
+
+    bad = lecture.check(lecture.source(d.name), lecture.figures(d.name))
+    bad += [f"數值不符：{n}" for n, ok in runpy.run_path(d / "verify.py")["results"]() if not ok]
+    print("\n".join(bad) or "講演模式：寫法和數值都過。學習成效沒有真人紀錄，量不到。")
+    sys.exit(bool(bad))
 if (d / "film.yaml").exists():
     data = checked(lid)
     cues = list(lines(data))
